@@ -57,6 +57,21 @@
  * ---------------------------------------------------------------------------
  */
 window.MM_PRICING = {
+  // Total Merchandise "Size 5 Promo Football", their ladder, -10%
+  "footballs": { minQty: 1, tiers: [{ qty: 25, unit: 9.20 }, { qty: 50, unit: 6.50 }, { qty: 100, unit: 5.70 }, { qty: 250, unit: 5.50 }, { qty: 500, unit: 5.30 }, { qty: 1000, unit: 5.10 }] },
+  // Total Merchandise "Orbit Recycled Plastic Frisbee", their ladder, -10%
+  "frisbees": { minQty: 1, tiers: [{ qty: 100, unit: 2.00 }, { qty: 250, unit: 1.59 }, { qty: 500, unit: 1.28 }, { qty: 1000, unit: 1.12 }, { qty: 2500, unit: 1.04 }] },
+  // Total Merchandise "All Over Printed Yoga Mat", their ladder, -10%
+  "yoga-mats": { minQty: 1, tiers: [{ qty: 5, unit: 49.30 }, { qty: 10, unit: 46.70 }, { qty: 25, unit: 44.10 }, { qty: 50, unit: 43.30 }, { qty: 100, unit: 42.30 }] },
+  // Total Merchandise "Beechfield Original Cuffed Beanies", their ladder, -10%
+  "beanies": { minQty: 1, tiers: [{ qty: 25, unit: 7.40 }, { qty: 50, unit: 5.30 }, { qty: 100, unit: 4.60 }, { qty: 250, unit: 4.30 }, { qty: 500, unit: 4.10 }, { qty: 1000, unit: 3.80 }] },
+  // Total Merchandise "Logo Classic Dress Socks", their ladder, -10%
+  //   NOTE: unit = one PAIR
+  "socks": { minQty: 1, tiers: [{ qty: 100, unit: 5.20 }, { qty: 250, unit: 4.50 }, { qty: 500, unit: 3.20 }, { qty: 1000, unit: 2.50 }] },
+  // Total Merchandise "Shara Recycled Aprons", their ladder, -10%
+  //   NOTE: their figures were a limited-time offer, not list price
+  "aprons": { minQty: 1, tiers: [{ qty: 25, unit: 6.70 }, { qty: 50, unit: 5.50 }, { qty: 100, unit: 4.90 }, { qty: 250, unit: 4.00 }, { qty: 500, unit: 3.70 }, { qty: 1000, unit: 3.60 }] },
+
   // Total Merchandise "Metal Trolley Coin Keyring (exact match)", their ladder, -10%
   "trolley-coin-keychains": { minQty: 1, tiers: [{ qty: 100, unit: 1.12 }, { qty: 250, unit: 0.62 }, { qty: 500, unit: 0.46 }, { qty: 1000, unit: 0.38 }, { qty: 2500, unit: 0.34 }] },
   // Total Merchandise "Metal Trolley Coin Keyring (both metal keyrings)", their ladder, -10%
