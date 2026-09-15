@@ -57,6 +57,24 @@
  * ---------------------------------------------------------------------------
  */
 window.MM_PRICING = {
+  // Total Merchandise "Custom Flex Phone Cases", their ladder, -10%
+  "phone-cases": { minQty: 1, tiers: [{ qty: 50, unit: 3.20 }, { qty: 100, unit: 2.30 }, { qty: 250, unit: 1.98 }, { qty: 500, unit: 1.85 }, { qty: 1000, unit: 1.74 }] },
+  // Discount Displays "Printed Paper Car Floor Mats", -10%.
+  // They publish a single MOQ-50 price with no volume ladder, so this is
+  // one bracket; larger runs go to WhatsApp via the "+".
+  "car-mats": { minQty: 1, tiers: [{ qty: 50, unit: 1.07 }] },
+  // Portfolio Display "Personalised Number Plate Surrounds", -10%.
+  // Their price is flat 100-1000+ with no volume discount, so one bracket.
+  "number-plate-surrounds": { minQty: 1, tiers: [{ qty: 100, unit: 1.99 }] },
+
+  // 4imprint UK "Seed Paper Door Hanger", their ladder, -10%
+  "door-hangers": { minQty: 1, tiers: [{ qty: 250, unit: 1.79 }, { qty: 500, unit: 1.40 }, { qty: 1000, unit: 0.98 }, { qty: 2500, unit: 0.76 }, { qty: 5000, unit: 0.62 }, { qty: 10000, unit: 0.56 }] },
+
+  // 4imprint UK "8gb Twister USB Flashdrive", their ladder, -10%
+  "usb-drives": { minQty: 1, tiers: [{ qty: 25, unit: 6.90 }, { qty: 50, unit: 5.10 }, { qty: 100, unit: 4.30 }, { qty: 250, unit: 3.80 }, { qty: 500, unit: 3.60 }, { qty: 1000, unit: 3.40 }, { qty: 2500, unit: 3.10 }] },
+  // 4imprint UK "Snel Skipping Rope", their ladder, -10%
+  "skipping-ropes": { minQty: 1, tiers: [{ qty: 50, unit: 6.20 }, { qty: 100, unit: 4.70 }, { qty: 250, unit: 4.00 }, { qty: 500, unit: 3.70 }, { qty: 1000, unit: 3.50 }, { qty: 2500, unit: 3.10 }, { qty: 5000, unit: 2.90 }] },
+
   // Total Merchandise "Srixon AD333 Golf Balls", their ladder, -10%.
   // Their unit is a box of 12; converted to per-ball, so brackets are
   // multiples of 12. CHECK: we may prefer to quote per sleeve of 3.
