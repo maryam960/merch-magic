@@ -8,8 +8,16 @@
  * incrementally.
  *
  * Optional per product:
- *   minQty   - lowest orderable quantity
- *   leadDays - [min, max] working days (default [5, 7])
+ *   minQty    - lowest orderable quantity
+ *   leadDays  - [min, max] working days (default [5, 7])
+ *   leadLabel - overrides the "5–7 working days" wording, for long lead times
+ *   unitNoun  - ["pair", "pairs"] etc. where a unit is not a plain piece
+ *   unitNote  - a line under the price, e.g. "12 balls per box"
+ *   variants  - specs that price differently; each has its own `tiers` and the
+ *               first is the one the page opens on. Use INSTEAD of `tiers`.
+ *
+ * NOT every figure here is competitor-derived. Entries marked FIRST-PARTY are
+ * Merch Magic's own quoted prices and must NOT have a discount applied.
  *
  * ---------------------------------------------------------------------------
  * HOW THESE FIGURES WERE DERIVED  (review before trusting them)
@@ -57,6 +65,19 @@
  * ---------------------------------------------------------------------------
  */
 window.MM_PRICING = {
+  // FIRST-PARTY — Merch Magic's own price list, NOT competitor-derived, so no
+  // discount is applied. Three specs, MOQ 30, lead time 3–4 weeks.
+  "padel-rackets": {
+    minQty: 1, leadDays: [15, 20], leadLabel: "3–4 weeks",
+    variants: [
+      { name: "Fibre glass", note: "Beginner",
+        tiers: [{ qty: 30, unit: 42.40 }, { qty: 50, unit: 35.10 }, { qty: 100, unit: 30.65 }] },
+      { name: "6K carbon fibre", note: "Intermediate",
+        tiers: [{ qty: 30, unit: 59.50 }, { qty: 50, unit: 47.00 }, { qty: 100, unit: 38.00 }] },
+      { name: "18K carbon fibre", note: "Pro",
+        tiers: [{ qty: 30, unit: 74.00 }, { qty: 50, unit: 61.00 }, { qty: 100, unit: 48.00 }] }
+    ]
+  },
   // Total Merchandise "Custom Flex Phone Cases", their ladder, -10%
   "phone-cases": { minQty: 1, tiers: [{ qty: 50, unit: 3.20 }, { qty: 100, unit: 2.30 }, { qty: 250, unit: 1.98 }, { qty: 500, unit: 1.85 }, { qty: 1000, unit: 1.74 }] },
   // Discount Displays "Printed Paper Car Floor Mats", -10%.

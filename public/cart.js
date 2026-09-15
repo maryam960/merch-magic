@@ -129,6 +129,7 @@
       ".mm-cfg-lbl{flex:0 0 96px;font-size:.8rem;font-weight:700;color:" + PURPLE_DARK + ";}",
       ".mm-cfg-lbl small{display:block;font-weight:500;opacity:.55;margin-top:2px;}",
       ".mm-cfg-opts{display:flex;flex-wrap:wrap;gap:8px;flex:1;}",
+      ".mm-tier.mm-spec{width:auto;padding:0 14px;font-size:.8rem;}",
       ".mm-tier{min-width:46px;padding:9px 12px;border:1px solid rgba(30,15,58,0.15);border-radius:10px;background:#fff;cursor:pointer;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:700;color:" + PURPLE_DARK + ";}",
       ".mm-tier:hover{border-color:" + PURPLE + ";}",
       ".mm-tier.on{border-color:" + PURPLE_DARK + ";box-shadow:inset 0 0 0 1px " + PURPLE_DARK + ";}",
@@ -343,6 +344,9 @@
 
       // add at the lowest priced bracket where we have one, otherwise a single unit
       var pricing = pricingFor(slug);
+      // A product sold in specs has no single right thing to quick-add, and the
+      // price swings on the choice — send those to the page to pick one.
+      if (pricing && pricing.variants) return;
       var qty = pricing ? pricing.tiers[0].qty : 1;
       // "+ Add 250" for plain pieces, but "+ Add 6 boxes" where the unit isn't
       // a piece, so the number on the card can't be read as a piece count.
@@ -375,12 +379,27 @@
     var all = window.MM_PRICING;
     if (!all || !all[id]) return null;
     var cfg = all[id];
-    if (!cfg.tiers || !cfg.tiers.length) return null;
-    var tiers = cfg.tiers.slice().sort(function (a, b) { return a.qty - b.qty; });
+
+    // Some products come in specs that price very differently (a beginner
+    // racket against a pro one), so those declare variants instead of a single
+    // ladder. The first variant is the one the page opens on.
+    var sortTiers = function (t) {
+      return t.slice().sort(function (a, b) { return a.qty - b.qty; });
+    };
+    var variants = null;
+    if (cfg.variants && cfg.variants.length) {
+      variants = cfg.variants.map(function (v) {
+        return { name: v.name, note: v.note || "", tiers: sortTiers(v.tiers) };
+      });
+    }
+    var tiers = variants ? variants[0].tiers : (cfg.tiers ? sortTiers(cfg.tiers) : null);
+    if (!tiers || !tiers.length) return null;
     return {
       tiers: tiers,
+      variants: variants,
       minQty: cfg.minQty || 1,
       leadDays: cfg.leadDays || [5, 7],
+      leadLabel: cfg.leadLabel || "",
       // Most products are counted in plain pieces, but some are sold by the
       // pair or the box, and quoting those "per piece" would misprice them.
       noun: cfg.unitNoun || ["pc", "pcs"],
@@ -401,10 +420,10 @@
     return countOf(pricing, qty) + " of " + name;
   }
 
-  function unitAt(pricing, qty) {
-    var unit = pricing.tiers[0].unit;
-    for (var i = 0; i < pricing.tiers.length; i++) {
-      if (qty >= pricing.tiers[i].qty) unit = pricing.tiers[i].unit;
+  function unitAt(tiers, qty) {
+    var unit = tiers[0].unit;
+    for (var i = 0; i < tiers.length; i++) {
+      if (qty >= tiers[i].qty) unit = tiers[i].unit;
     }
     return unit;
   }
@@ -430,21 +449,36 @@
   }
 
   function buildConfigurator(pricing, onQtyChange) {
-    var presets = pricing.tiers.map(function (t) { return t.qty; });
+    var variant = pricing.variants ? pricing.variants[0] : null;
+    var tiersNow = function () { return variant ? variant.tiers : pricing.tiers; };
+    // Name the chosen spec in anything we send to WhatsApp, or the quote comes
+    // back for the wrong racket.
+    var productName = function () {
+      var n = (window.__PRODUCT__ && window.__PRODUCT__.name) || "your merch";
+      return variant ? n + " (" + variant.name + ")" : n;
+    };
+    var presets = tiersNow().map(function (t) { return t.qty; });
     var qty = presets[0];
 
     var wrap = document.createElement("div");
     wrap.className = "mm-cfg";
     wrap.innerHTML =
+      (pricing.variants
+        ? '<div class="mm-cfg-row">' +
+            '<div class="mm-cfg-lbl">Spec<small class="mm-cfg-spec"></small></div>' +
+            '<div class="mm-cfg-opts mm-spec-opts"></div>' +
+          "</div>"
+        : "") +
       '<div class="mm-cfg-row">' +
         '<div class="mm-cfg-lbl">Quantity<small class="mm-cfg-qty"></small></div>' +
-        '<div class="mm-cfg-opts"></div>' +
+        '<div class="mm-cfg-opts mm-qty-opts"></div>' +
       "</div>" +
       '<div class="mm-cfg-row">' +
         '<div class="mm-cfg-lbl">Delivery<small>' + (pricing.minQty > 1 ? pricing.minQty + " min" : "No minimum") + "</small></div>" +
         '<div class="mm-cfg-opts"><span class="mm-cfg-note" style="padding:0;">Arrives ' +
-          deliveryWindow(pricing.leadDays) + " · " + pricing.leadDays[0] + "–" + pricing.leadDays[1] +
-        " working days</span></div>" +
+          deliveryWindow(pricing.leadDays) + " · " +
+          (pricing.leadLabel || pricing.leadDays[0] + "–" + pricing.leadDays[1] + " working days") +
+        "</span></div>" +
       "</div>" +
       '<div class="mm-price">' +
         '<div class="mm-price-total"></div>' +
@@ -459,27 +493,28 @@
         '<a class="mm-smallorder-btn" target="_blank" rel="noopener">Get a quote on WhatsApp</a>' +
       "</div>";
 
-    var opts = wrap.querySelector(".mm-cfg-opts");
+    var opts = wrap.querySelector(".mm-qty-opts");
     var qtyLbl = wrap.querySelector(".mm-cfg-qty");
+    var specLbl = wrap.querySelector(".mm-cfg-spec");
     var totalEl = wrap.querySelector(".mm-price-total");
     var unitEl = wrap.querySelector(".mm-price-unit");
 
     var priceBlock = wrap.querySelector(".mm-price");
     var smallBlock = wrap.querySelector(".mm-smallorder");
     var smallBtn = wrap.querySelector(".mm-smallorder-btn");
-    var lowestBracket = pricing.tiers[0].qty;
+    var lowestBracket = tiersNow()[0].qty;
 
     function paint() {
       qtyLbl.textContent = countOf(pricing, qty);
+      if (specLbl && variant) specLbl.textContent = variant.note || variant.name;
 
       // Below the lowest bracket we deliberately do NOT show the bulk rate —
       // small runs cost more per unit, so those go to a human for a quote.
       if (qty < lowestBracket) {
         priceBlock.style.display = "none";
         smallBlock.style.display = "block";
-        var name = (window.__PRODUCT__ && window.__PRODUCT__.name) || "your merch";
         smallBtn.href = "https://wa.me/447892734800?text=" +
-          encodeURIComponent("Hi, I'd like a quote for " + orderPhrase(pricing, qty, name) + ".");
+          encodeURIComponent("Hi, I'd like a quote for " + orderPhrase(pricing, qty, productName()) + ".");
         Array.prototype.forEach.call(opts.querySelectorAll(".mm-tier"), function (b) {
           b.classList.toggle("on", parseInt(b.dataset.qty, 10) === qty);
         });
@@ -489,7 +524,7 @@
       priceBlock.style.display = "";
       smallBlock.style.display = "none";
 
-      var unit = unitAt(pricing, qty);
+      var unit = unitAt(tiersNow(), qty);
       totalEl.textContent = money(unit * qty);
       unitEl.textContent = money(unit) + "/" + pricing.noun[0] + " · " + countOf(pricing, qty);
       Array.prototype.forEach.call(opts.querySelectorAll(".mm-tier"), function (b) {
@@ -498,57 +533,86 @@
       if (onQtyChange) onQtyChange(qty);
     }
 
-    presets.forEach(function (n) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "mm-tier";
-      b.dataset.qty = n;
-      b.textContent = n;
-      b.addEventListener("click", function () { qty = n; paint(); });
-      opts.appendChild(b);
-    });
-
     // Show a handful of brackets, then reveal the rest on demand. Once every
     // bracket is visible the same control becomes the route to a human, since
     // anything larger than the top bracket needs a conversation anyway.
     var INITIAL_TIERS = 5;
-    var hiddenTiers = Array.prototype.slice.call(opts.querySelectorAll(".mm-tier"), INITIAL_TIERS);
-    hiddenTiers.forEach(function (b) { b.style.display = "none"; });
 
-    var custom = document.createElement("button");
-    custom.type = "button";
-    custom.className = "mm-tier";
-    custom.textContent = "＋";
-    var expanded = hiddenTiers.length === 0;
+    function renderTiers() {
+      opts.innerHTML = "";
+      presets = tiersNow().map(function (t) { return t.qty; });
+      lowestBracket = presets[0];
 
-    function setMode() {
-      if (expanded) {
-        custom.classList.add("mm-tier-wa");
-        custom.title = "Need a larger quantity? Talk to us on WhatsApp";
-        custom.setAttribute("aria-label", "Need a larger quantity? Chat on WhatsApp");
-      } else {
-        custom.title = "Show larger quantities";
-        custom.setAttribute("aria-label", "Show larger quantities");
+      presets.forEach(function (n) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "mm-tier";
+        b.dataset.qty = n;
+        b.textContent = n;
+        b.addEventListener("click", function () { qty = n; paint(); });
+        opts.appendChild(b);
+      });
+
+      var hiddenTiers = Array.prototype.slice.call(opts.querySelectorAll(".mm-tier"), INITIAL_TIERS);
+      hiddenTiers.forEach(function (b) { b.style.display = "none"; });
+
+      var custom = document.createElement("button");
+      custom.type = "button";
+      custom.className = "mm-tier";
+      custom.textContent = "＋";
+      var expanded = hiddenTiers.length === 0;
+
+      function setMode() {
+        if (expanded) {
+          custom.classList.add("mm-tier-wa");
+          custom.title = "Need a larger quantity? Talk to us on WhatsApp";
+          custom.setAttribute("aria-label", "Need a larger quantity? Chat on WhatsApp");
+        } else {
+          custom.title = "Show larger quantities";
+          custom.setAttribute("aria-label", "Show larger quantities");
+        }
       }
+      setMode();
+
+      custom.addEventListener("click", function () {
+        if (!expanded) {
+          hiddenTiers.forEach(function (b) { b.style.display = ""; });
+          expanded = true;
+          setMode();
+          return;
+        }
+        var topQty = presets[presets.length - 1];
+        window.open(
+          "https://wa.me/447892734800?text=" +
+            encodeURIComponent("Hi, I'd like a quote for more than " + orderPhrase(pricing, topQty, productName()) + "."),
+          "_blank", "noopener"
+        );
+      });
+      opts.appendChild(custom);
     }
-    setMode();
+    renderTiers();
 
-    custom.addEventListener("click", function () {
-      if (!expanded) {
-        hiddenTiers.forEach(function (b) { b.style.display = ""; });
-        expanded = true;
-        setMode();
-        return;
-      }
-      var topQty = presets[presets.length - 1];
-      var name = (window.__PRODUCT__ && window.__PRODUCT__.name) || "your merch";
-      window.open(
-        "https://wa.me/447892734800?text=" +
-          encodeURIComponent("Hi, I'd like a quote for more than " + orderPhrase(pricing, topQty, name) + "."),
-        "_blank", "noopener"
-      );
-    });
-    opts.appendChild(custom);
+    // Switching spec can change the ladder, so the brackets are rebuilt and the
+    // chosen quantity kept only if the new spec still offers it.
+    if (pricing.variants) {
+      var specOpts = wrap.querySelector(".mm-spec-opts");
+      pricing.variants.forEach(function (v) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "mm-tier mm-spec" + (v === variant ? " on" : "");
+        b.textContent = v.name;
+        b.addEventListener("click", function () {
+          variant = v;
+          Array.prototype.forEach.call(specOpts.children, function (el) {
+            el.classList.toggle("on", el === b);
+          });
+          renderTiers();
+          if (presets.indexOf(qty) === -1) qty = presets[0];
+          paint();
+        });
+        specOpts.appendChild(b);
+      });
+    }
 
     var listeners = [];
     onQtyChange = function (q) { listeners.forEach(function (f) { f(q); }); };
@@ -556,7 +620,9 @@
     return {
       el: wrap,
       getQty: function () { return qty; },
-      lowestBracket: lowestBracket,
+      getVariant: function () { return variant; },
+      // a getter, not a snapshot — switching spec can move the lowest bracket
+      get lowestBracket() { return lowestBracket; },
       onChange: function (f) { listeners.push(f); f(qty); }
     };
   }
@@ -616,7 +682,13 @@
     });
     var atcBtn = widget.querySelector(".mm-btn-atc");
     atcBtn.addEventListener("click", function () {
-      addToCart(product, currentQty());
+      // A spec'd product is its own line in the basket — two racket types are
+      // not the same item, and the quote has to say which is which.
+      var v = cfg && cfg.getVariant ? cfg.getVariant() : null;
+      var line = v
+        ? { id: product.id + "::" + v.name, name: product.name + " — " + v.name, image: product.image }
+        : product;
+      addToCart(line, currentQty());
       atcBtn.textContent = "✓ Added";
       atcBtn.classList.add("added");
       openDrawer();
