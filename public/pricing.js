@@ -57,6 +57,16 @@
  * ---------------------------------------------------------------------------
  */
 window.MM_PRICING = {
+  // Total Merchandise "Srixon AD333 Golf Balls", their ladder, -10%.
+  // Their unit is a box of 12; converted to per-ball, so brackets are
+  // multiples of 12. CHECK: we may prefer to quote per sleeve of 3.
+  "golf-balls": { minQty: 1, tiers: [{ qty: 72, unit: 3.60 }, { qty: 144, unit: 2.40 }, { qty: 288, unit: 2.10 }, { qty: 576, unit: 1.65 }, { qty: 1152, unit: 1.60 }] },
+
+  // Total Merchandise "3m x 1m PVC Banner", their ladder, -10%
+  "banners": { minQty: 1, tiers: [{ qty: 1, unit: 79.40 }, { qty: 2, unit: 59.30 }, { qty: 3, unit: 53.90 }, { qty: 4, unit: 50.70 }, { qty: 5, unit: 48.20 }, { qty: 10, unit: 45.70 }] },
+  // Total Merchandise "Printed Safety Reflective Vest", their ladder, -10%
+  "workwear": { minQty: 1, tiers: [{ qty: 25, unit: 5.70 }, { qty: 50, unit: 4.30 }, { qty: 100, unit: 3.50 }, { qty: 250, unit: 2.80 }, { qty: 500, unit: 2.60 }, { qty: 1000, unit: 2.40 }] },
+
   // Total Merchandise "Economy Roller Banner", their ladder, -10%
   "roller-banners": { minQty: 1, tiers: [{ qty: 1, unit: 83.90 }, { qty: 2, unit: 61.40 }, { qty: 3, unit: 55.90 }, { qty: 4, unit: 51.80 }, { qty: 5, unit: 49.30 }] },
   // Total Merchandise "A4 Clipboard", their ladder, -10%
