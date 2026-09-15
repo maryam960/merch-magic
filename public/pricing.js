@@ -57,6 +57,19 @@
  * ---------------------------------------------------------------------------
  */
 window.MM_PRICING = {
+  // Total Merchandise "Economy Roller Banner", their ladder, -10%
+  "roller-banners": { minQty: 1, tiers: [{ qty: 1, unit: 83.90 }, { qty: 2, unit: 61.40 }, { qty: 3, unit: 55.90 }, { qty: 4, unit: 51.80 }, { qty: 5, unit: 49.30 }] },
+  // Total Merchandise "A4 Clipboard", their ladder, -10%
+  "clipboards": { minQty: 1, tiers: [{ qty: 50, unit: 4.10 }, { qty: 100, unit: 3.00 }, { qty: 250, unit: 2.70 }, { qty: 500, unit: 2.50 }, { qty: 1000, unit: 2.30 }] },
+  // Total Merchandise "A3 Desk Pads", their ladder, -10%
+  "desk-pads": { minQty: 1, tiers: [{ qty: 250, unit: 2.70 }, { qty: 500, unit: 2.40 }, { qty: 1000, unit: 2.10 }, { qty: 2500, unit: 1.97 }, { qty: 5000, unit: 1.93 }] },
+  // Total Merchandise "Recycled E Leather Keyring", their ladder, -10%
+  "leather-keychains": { minQty: 1, tiers: [{ qty: 50, unit: 4.90 }, { qty: 100, unit: 3.50 }, { qty: 250, unit: 2.60 }, { qty: 500, unit: 2.30 }, { qty: 1000, unit: 2.20 }, { qty: 2500, unit: 1.94 }] },
+  // Total Merchandise "Engraved Real Wood Oblong Keyrings", their ladder, -10%
+  "wood-keychains": { minQty: 1, tiers: [{ qty: 25, unit: 4.80 }, { qty: 50, unit: 3.30 }, { qty: 100, unit: 2.20 }, { qty: 250, unit: 1.59 }, { qty: 500, unit: 1.43 }, { qty: 1000, unit: 1.33 }, { qty: 2000, unit: 1.27 }] },
+  // Total Merchandise "Any Shape Printed Acrylic Keyrings", their ladder, -10%
+  "acrylic-keychains": { minQty: 1, tiers: [{ qty: 250, unit: 0.81 }, { qty: 500, unit: 0.69 }, { qty: 1000, unit: 0.61 }, { qty: 2500, unit: 0.57 }, { qty: 5000, unit: 0.53 }] },
+
   // Total Merchandise "Polyester Drawstring Bags", their ladder, -10%
   "drawstring-bags": { minQty: 1, tiers: [{ qty: 25, unit: 4.70 }, { qty: 50, unit: 2.60 }, { qty: 100, unit: 1.56 }, { qty: 250, unit: 0.97 }, { qty: 500, unit: 0.86 }, { qty: 1000, unit: 0.78 }, { qty: 2500, unit: 0.73 }] },
   // Total Merchandise "Spectrum Lunch Cooler Bag", their ladder, -10%
