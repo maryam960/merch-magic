@@ -137,6 +137,11 @@
       ".mm-price-total{font-family:'Space Grotesk',sans-serif;font-size:1.9rem;font-weight:800;letter-spacing:-.02em;color:" + PURPLE_DARK + ";line-height:1;}",
       ".mm-price-unit{font-size:.8rem;color:rgba(30,15,58,0.5);margin-top:6px;}",
       ".mm-price-vat{font-size:.72rem;color:rgba(30,15,58,0.38);margin-top:2px;}",
+      ".mm-smallorder{padding:14px 0 2px;}",
+      ".mm-smallorder-h{font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:800;color:" + PURPLE_DARK + ";margin-bottom:4px;}",
+      ".mm-smallorder-p{font-size:.82rem;color:rgba(30,15,58,0.55);line-height:1.5;margin-bottom:12px;}",
+      ".mm-smallorder-btn{display:inline-flex;align-items:center;justify-content:center;background:#25D366;color:#fff;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:100px;}",
+      ".mm-smallorder-btn:hover{opacity:.9;}",
       ".mm-atc-qty{display:flex;align-items:center;gap:0;border:1px solid rgba(30,15,58,0.15);border-radius:100px;overflow:hidden;background:#fff;}",
       ".mm-atc-qty button{width:36px;height:40px;border:none;background:#fff;cursor:pointer;font-size:1.1rem;color:" + PURPLE_DARK + ";}",
       ".mm-atc-qty button:hover{background:#f0f0ee;}",
@@ -374,6 +379,12 @@
         '<div class="mm-price-total"></div>' +
         '<div class="mm-price-unit"></div>' +
         '<div class="mm-price-vat">Excludes VAT · free digital mockup before production</div>' +
+      "</div>" +
+      '<div class="mm-smallorder" style="display:none;">' +
+        '<div class="mm-smallorder-h">Small order? No problem.</div>' +
+        '<p class="mm-smallorder-p">We have no minimum order — under ' + pricing.tiers[0].qty +
+          ' we quote you directly so you get the right price for the run.</p>' +
+        '<a class="mm-smallorder-btn" target="_blank" rel="noopener">Get a quote on WhatsApp</a>' +
       "</div>";
 
     var opts = wrap.querySelector(".mm-cfg-opts");
@@ -381,11 +392,34 @@
     var totalEl = wrap.querySelector(".mm-price-total");
     var unitEl = wrap.querySelector(".mm-price-unit");
 
+    var priceBlock = wrap.querySelector(".mm-price");
+    var smallBlock = wrap.querySelector(".mm-smallorder");
+    var smallBtn = wrap.querySelector(".mm-smallorder-btn");
+    var lowestBracket = pricing.tiers[0].qty;
+
     function paint() {
+      qtyLbl.textContent = qty + " pcs";
+
+      // Below the lowest bracket we deliberately do NOT show the bulk rate —
+      // small runs cost more per unit, so those go to a human for a quote.
+      if (qty < lowestBracket) {
+        priceBlock.style.display = "none";
+        smallBlock.style.display = "block";
+        var name = (window.__PRODUCT__ && window.__PRODUCT__.name) || "your merch";
+        smallBtn.href = "https://wa.me/447892734800?text=" +
+          encodeURIComponent("Hi, I'd like a quote for " + qty + " x " + name + ".");
+        Array.prototype.forEach.call(opts.querySelectorAll(".mm-tier"), function (b) {
+          b.classList.toggle("on", parseInt(b.dataset.qty, 10) === qty);
+        });
+        if (onQtyChange) onQtyChange(qty);
+        return;
+      }
+      priceBlock.style.display = "";
+      smallBlock.style.display = "none";
+
       var unit = unitAt(pricing, qty);
       totalEl.textContent = money(unit * qty);
       unitEl.textContent = money(unit) + "/pc · " + qty + " pcs";
-      qtyLbl.textContent = qty + " pcs";
       Array.prototype.forEach.call(opts.querySelectorAll(".mm-tier"), function (b) {
         b.classList.toggle("on", parseInt(b.dataset.qty, 10) === qty);
       });
@@ -408,15 +442,22 @@
     custom.textContent = "＋";
     custom.title = "Another quantity";
     custom.addEventListener("click", function () {
-      var v = prompt("How many would you like?", String(qty));
+      var v = prompt("How many would you like? (no minimum — small runs are quoted directly)", String(qty));
       if (v === null) return;
       var n = parseInt(v, 10);
       if (!isNaN(n) && n >= pricing.minQty) { qty = n; paint(); }
     });
     opts.appendChild(custom);
 
+    var listeners = [];
+    onQtyChange = function (q) { listeners.forEach(function (f) { f(q); }); };
     paint();
-    return { el: wrap, getQty: function () { return qty; } };
+    return {
+      el: wrap,
+      getQty: function () { return qty; },
+      lowestBracket: lowestBracket,
+      onChange: function (f) { listeners.push(f); f(qty); }
+    };
   }
 
   /* ── Add-to-cart widget: single product landing pages ── */
@@ -445,7 +486,13 @@
       '<button type="button" data-action="inc">+</button>' +
       "</div>" +
       '<button type="button" class="mm-btn-atc">🛒 Add to Cart</button>';
-    if (cfg) widget.querySelector(".mm-atc-qty").style.display = "none";
+    if (cfg) {
+      widget.querySelector(".mm-atc-qty").style.display = "none";
+      // below the lowest bracket there is no price, so there is nothing to add
+      cfg.onChange(function (q) {
+        widget.style.display = q < cfg.lowestBracket ? "none" : "";
+      });
+    }
     mount.parentNode.insertBefore(widget, mount.nextSibling);
 
     var qtyInput = widget.querySelector(".mm-qty-input");
