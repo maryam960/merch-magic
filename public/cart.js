@@ -142,6 +142,11 @@
       ".mm-smallorder-p{font-size:.82rem;color:rgba(30,15,58,0.55);line-height:1.5;margin-bottom:12px;}",
       ".mm-smallorder-btn{display:inline-flex;align-items:center;justify-content:center;background:#25D366;color:#fff;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:100px;}",
       ".mm-smallorder-btn:hover{opacity:.9;}",
+      ".product-img{position:relative;}",
+      ".mm-quickadd{position:absolute;right:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:none;border-radius:100px;background:rgba(30,15,58,0.92);color:#fff;font-family:'Inter',sans-serif;font-size:.76rem;font-weight:700;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(30,15,58,.22);transition:background .2s,transform .2s;}",
+      ".mm-quickadd:hover{background:" + PURPLE + ";transform:translateY(-1px);}",
+      ".mm-quickadd.done{background:#25D366;}",
+      "@media (max-width:600px){.mm-quickadd{right:8px;bottom:8px;padding:7px 11px;font-size:.72rem;}}",
       ".mm-atc-qty{display:flex;align-items:center;gap:0;border:1px solid rgba(30,15,58,0.15);border-radius:100px;overflow:hidden;background:#fff;}",
       ".mm-atc-qty button{width:36px;height:40px;border:none;background:#fff;cursor:pointer;font-size:1.1rem;color:" + PURPLE_DARK + ";}",
       ".mm-atc-qty button:hover{background:#f0f0ee;}",
@@ -313,6 +318,48 @@
       "</div>";
     cart.forEach(function (item) {
       wireItemRow(root.querySelector('.mm-cart-item[data-id="' + cssEscape(item.id) + '"]'), item.id);
+    });
+  }
+
+  /* ── Quick Add on catalogue cards ── */
+  function injectQuickAdd() {
+    var cards = document.querySelectorAll(".product-card");
+    if (!cards.length) return;
+
+    Array.prototype.forEach.call(cards, function (card) {
+      if (card.querySelector(".mm-quickadd")) return;
+      var imgWrap = card.querySelector(".product-img");
+      var img = card.querySelector("img");
+      var nameEl = card.querySelector(".product-name");
+      var view = card.querySelector("a.btn-view");
+      if (!imgWrap || !img || !nameEl || !view) return;
+
+      var slug = (view.getAttribute("href") || "").replace(/^\//, "");
+      if (!slug) return;
+
+      var item = { id: slug, name: nameEl.textContent.trim(), image: img.getAttribute("src") };
+
+      // add at the lowest priced bracket where we have one, otherwise a single unit
+      var pricing = pricingFor(slug);
+      var qty = pricing ? pricing.tiers[0].qty : 1;
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mm-quickadd";
+      btn.textContent = pricing ? "+ Add " + qty : "+ Add";
+      btn.setAttribute("aria-label", "Add " + qty + " " + item.name + " to cart");
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        addToCart(item, qty);
+        btn.classList.add("done");
+        btn.textContent = "✓ Added";
+        setTimeout(function () {
+          btn.classList.remove("done");
+          btn.textContent = pricing ? "+ Add " + qty : "+ Add";
+        }, 1600);
+      });
+      imgWrap.appendChild(btn);
     });
   }
 
@@ -544,6 +591,7 @@
     renderBadge();
     renderDrawer();
     injectSingleProductWidget();
+    injectQuickAdd();
     renderCartPage();
   }
 
