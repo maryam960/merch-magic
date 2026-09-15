@@ -132,6 +132,8 @@
       ".mm-tier{min-width:46px;padding:9px 12px;border:1px solid rgba(30,15,58,0.15);border-radius:10px;background:#fff;cursor:pointer;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:700;color:" + PURPLE_DARK + ";}",
       ".mm-tier:hover{border-color:" + PURPLE + ";}",
       ".mm-tier.on{border-color:" + PURPLE_DARK + ";box-shadow:inset 0 0 0 1px " + PURPLE_DARK + ";}",
+      ".mm-tier.mm-tier-wa{background:#25D366;border-color:#25D366;color:#fff;}",
+      ".mm-tier.mm-tier-wa:hover{background:#1fbb59;border-color:#1fbb59;}",
       ".mm-cfg-note{font-size:.78rem;color:rgba(30,15,58,0.5);padding:12px 0 0;}",
       ".mm-price{padding:16px 0 4px;}",
       ".mm-price-total{font-family:'Space Grotesk',sans-serif;font-size:1.9rem;font-weight:800;letter-spacing:-.02em;color:" + PURPLE_DARK + ";line-height:1;}",
@@ -483,16 +485,45 @@
       opts.appendChild(b);
     });
 
+    // Show a handful of brackets, then reveal the rest on demand. Once every
+    // bracket is visible the same control becomes the route to a human, since
+    // anything larger than the top bracket needs a conversation anyway.
+    var INITIAL_TIERS = 5;
+    var hiddenTiers = Array.prototype.slice.call(opts.querySelectorAll(".mm-tier"), INITIAL_TIERS);
+    hiddenTiers.forEach(function (b) { b.style.display = "none"; });
+
     var custom = document.createElement("button");
     custom.type = "button";
     custom.className = "mm-tier";
     custom.textContent = "＋";
-    custom.title = "Another quantity";
+    var expanded = hiddenTiers.length === 0;
+
+    function setMode() {
+      if (expanded) {
+        custom.classList.add("mm-tier-wa");
+        custom.title = "Need a larger quantity? Talk to us on WhatsApp";
+        custom.setAttribute("aria-label", "Need a larger quantity? Chat on WhatsApp");
+      } else {
+        custom.title = "Show larger quantities";
+        custom.setAttribute("aria-label", "Show larger quantities");
+      }
+    }
+    setMode();
+
     custom.addEventListener("click", function () {
-      var v = prompt("How many would you like? (no minimum — small runs are quoted directly)", String(qty));
-      if (v === null) return;
-      var n = parseInt(v, 10);
-      if (!isNaN(n) && n >= pricing.minQty) { qty = n; paint(); }
+      if (!expanded) {
+        hiddenTiers.forEach(function (b) { b.style.display = ""; });
+        expanded = true;
+        setMode();
+        return;
+      }
+      var topQty = presets[presets.length - 1];
+      var name = (window.__PRODUCT__ && window.__PRODUCT__.name) || "your merch";
+      window.open(
+        "https://wa.me/447892734800?text=" +
+          encodeURIComponent("Hi, I'd like a quote for more than " + topQty + " x " + name + "."),
+        "_blank", "noopener"
+      );
     });
     opts.appendChild(custom);
 
