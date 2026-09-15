@@ -57,6 +57,31 @@
  * ---------------------------------------------------------------------------
  */
 window.MM_PRICING = {
+  // Total Merchandise "Polyester Drawstring Bags", their ladder, -10%
+  "drawstring-bags": { minQty: 1, tiers: [{ qty: 25, unit: 4.70 }, { qty: 50, unit: 2.60 }, { qty: 100, unit: 1.56 }, { qty: 250, unit: 0.97 }, { qty: 500, unit: 0.86 }, { qty: 1000, unit: 0.78 }, { qty: 2500, unit: 0.73 }] },
+  // Total Merchandise "Spectrum Lunch Cooler Bag", their ladder, -10%
+  "cool-bags": { minQty: 1, tiers: [{ qty: 25, unit: 4.60 }, { qty: 50, unit: 3.20 }, { qty: 100, unit: 2.30 }, { qty: 250, unit: 1.77 }, { qty: 500, unit: 1.46 }, { qty: 1000, unit: 1.34 }, { qty: 2500, unit: 1.27 }] },
+  // Total Merchandise "500ml Active Protein Shaker Bottles", their ladder, -10%
+  "protein-shakers": { minQty: 1, tiers: [{ qty: 50, unit: 4.80 }, { qty: 100, unit: 3.50 }, { qty: 250, unit: 2.80 }, { qty: 500, unit: 2.50 }, { qty: 1000, unit: 2.40 }, { qty: 2500, unit: 2.30 }] },
+  // Total Merchandise "Microfibre Screen Cleaning Cloths", their ladder, -10%
+  "microfibre-cloths": { minQty: 1, tiers: [{ qty: 100, unit: 1.05 }, { qty: 250, unit: 0.65 }, { qty: 500, unit: 0.46 }, { qty: 1000, unit: 0.40 }, { qty: 2500, unit: 0.33 }] },
+
+  // Total Merchandise "PVC Easel Calendars", their ladder, -10%
+  "calendars": { minQty: 1, tiers: [{ qty: 25, unit: 8.70 }, { qty: 50, unit: 6.40 }, { qty: 100, unit: 4.10 }, { qty: 250, unit: 3.00 }, { qty: 500, unit: 2.70 }, { qty: 1000, unit: 2.40 }] },
+  // Total Merchandise "Recycled A4 Conference Folder", their ladder, -10%
+  "folders": { minQty: 1, tiers: [{ qty: 50, unit: 9.80 }, { qty: 100, unit: 8.10 }, { qty: 250, unit: 7.70 }, { qty: 500, unit: 7.40 }, { qty: 1000, unit: 7.20 }] },
+  // Total Merchandise "Car Air Fresheners", their ladder, -10%
+  //   NOTE: their MOQ 250, then multiples of 500
+  "air-fresheners": { minQty: 1, tiers: [{ qty: 250, unit: 0.86 }, { qty: 500, unit: 0.52 }, { qty: 1000, unit: 0.37 }, { qty: 2500, unit: 0.32 }, { qty: 5000, unit: 0.27 }] },
+  // Total Merchandise "Silicone Wristbands", their ladder, -10%
+  "wristbands": { minQty: 1, tiers: [{ qty: 250, unit: 0.43 }, { qty: 500, unit: 0.32 }, { qty: 1000, unit: 0.24 }, { qty: 2500, unit: 0.20 }, { qty: 5000, unit: 0.16 }] },
+  // Total Merchandise "Credit Card Flexible Fridge Magnets", their ladder, -10%
+  "magnets": { minQty: 1, tiers: [{ qty: 100, unit: 1.22 }, { qty: 250, unit: 0.59 }, { qty: 500, unit: 0.34 }, { qty: 1000, unit: 0.22 }, { qty: 2500, unit: 0.14 }] },
+  // Total Merchandise "Brite Mat Mouse Mat", their ladder, -10%
+  "mouse-pads": { minQty: 1, tiers: [{ qty: 100, unit: 2.90 }, { qty: 250, unit: 1.71 }, { qty: 500, unit: 1.40 }, { qty: 1000, unit: 1.18 }, { qty: 2500, unit: 1.14 }] },
+  // Total Merchandise "Laminated Card Bookmark", their ladder, -10%
+  "bookmarks": { minQty: 1, tiers: [{ qty: 100, unit: 0.88 }, { qty: 250, unit: 0.44 }, { qty: 500, unit: 0.29 }, { qty: 1000, unit: 0.18 }, { qty: 2500, unit: 0.12 }] },
+
   // Total Merchandise "Size 5 Promo Football", their ladder, -10%
   "footballs": { minQty: 1, tiers: [{ qty: 25, unit: 9.20 }, { qty: 50, unit: 6.50 }, { qty: 100, unit: 5.70 }, { qty: 250, unit: 5.50 }, { qty: 500, unit: 5.30 }, { qty: 1000, unit: 5.10 }] },
   // Total Merchandise "Orbit Recycled Plastic Frisbee", their ladder, -10%
