@@ -344,12 +344,17 @@
       // add at the lowest priced bracket where we have one, otherwise a single unit
       var pricing = pricingFor(slug);
       var qty = pricing ? pricing.tiers[0].qty : 1;
+      // "+ Add 250" for plain pieces, but "+ Add 6 boxes" where the unit isn't
+      // a piece, so the number on the card can't be read as a piece count.
+      var label = !pricing ? "+ Add"
+        : pricing.noun[1] === "pcs" ? "+ Add " + qty
+        : "+ Add " + countOf(pricing, qty);
 
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "mm-quickadd";
-      btn.textContent = pricing ? "+ Add " + qty : "+ Add";
-      btn.setAttribute("aria-label", "Add " + qty + " " + item.name + " to cart");
+      btn.textContent = label;
+      btn.setAttribute("aria-label", "Add " + countOf(pricing, qty) + " " + item.name + " to cart");
       btn.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();
@@ -358,7 +363,7 @@
         btn.textContent = "✓ Added";
         setTimeout(function () {
           btn.classList.remove("done");
-          btn.textContent = pricing ? "+ Add " + qty : "+ Add";
+          btn.textContent = label;
         }, 1600);
       });
       imgWrap.appendChild(btn);
@@ -375,8 +380,25 @@
     return {
       tiers: tiers,
       minQty: cfg.minQty || 1,
-      leadDays: cfg.leadDays || [5, 7]
+      leadDays: cfg.leadDays || [5, 7],
+      // Most products are counted in plain pieces, but some are sold by the
+      // pair or the box, and quoting those "per piece" would misprice them.
+      noun: cfg.unitNoun || ["pc", "pcs"],
+      unitNote: cfg.unitNote || ""
     };
+  }
+
+  /** "12 boxes", "1 pair", "250 pcs" */
+  function countOf(pricing, qty) {
+    var n = (pricing && pricing.noun) || ["pc", "pcs"];
+    return qty + " " + (qty === 1 ? n[0] : n[1]);
+  }
+
+  /** How an order reads in a WhatsApp message. */
+  function orderPhrase(pricing, qty, name) {
+    var n = (pricing && pricing.noun) || ["pc", "pcs"];
+    if (n[1] === "pcs") return qty + " x " + name;
+    return countOf(pricing, qty) + " of " + name;
   }
 
   function unitAt(pricing, qty) {
@@ -427,11 +449,12 @@
       '<div class="mm-price">' +
         '<div class="mm-price-total"></div>' +
         '<div class="mm-price-unit"></div>' +
-        '<div class="mm-price-vat">Excludes VAT · free digital mockup before production</div>' +
+        '<div class="mm-price-vat">' + (pricing.unitNote ? escapeHtml(pricing.unitNote) + " · " : "") +
+          "Excludes VAT · free digital mockup before production</div>" +
       "</div>" +
       '<div class="mm-smallorder" style="display:none;">' +
         '<div class="mm-smallorder-h">Small order? No problem.</div>' +
-        '<p class="mm-smallorder-p">We have no minimum order — under ' + pricing.tiers[0].qty +
+        '<p class="mm-smallorder-p">We have no minimum order — under ' + countOf(pricing, pricing.tiers[0].qty) +
           ' we quote you directly so you get the right price for the run.</p>' +
         '<a class="mm-smallorder-btn" target="_blank" rel="noopener">Get a quote on WhatsApp</a>' +
       "</div>";
@@ -447,7 +470,7 @@
     var lowestBracket = pricing.tiers[0].qty;
 
     function paint() {
-      qtyLbl.textContent = qty + " pcs";
+      qtyLbl.textContent = countOf(pricing, qty);
 
       // Below the lowest bracket we deliberately do NOT show the bulk rate —
       // small runs cost more per unit, so those go to a human for a quote.
@@ -456,7 +479,7 @@
         smallBlock.style.display = "block";
         var name = (window.__PRODUCT__ && window.__PRODUCT__.name) || "your merch";
         smallBtn.href = "https://wa.me/447892734800?text=" +
-          encodeURIComponent("Hi, I'd like a quote for " + qty + " x " + name + ".");
+          encodeURIComponent("Hi, I'd like a quote for " + orderPhrase(pricing, qty, name) + ".");
         Array.prototype.forEach.call(opts.querySelectorAll(".mm-tier"), function (b) {
           b.classList.toggle("on", parseInt(b.dataset.qty, 10) === qty);
         });
@@ -468,7 +491,7 @@
 
       var unit = unitAt(pricing, qty);
       totalEl.textContent = money(unit * qty);
-      unitEl.textContent = money(unit) + "/pc · " + qty + " pcs";
+      unitEl.textContent = money(unit) + "/" + pricing.noun[0] + " · " + countOf(pricing, qty);
       Array.prototype.forEach.call(opts.querySelectorAll(".mm-tier"), function (b) {
         b.classList.toggle("on", parseInt(b.dataset.qty, 10) === qty);
       });
@@ -521,7 +544,7 @@
       var name = (window.__PRODUCT__ && window.__PRODUCT__.name) || "your merch";
       window.open(
         "https://wa.me/447892734800?text=" +
-          encodeURIComponent("Hi, I'd like a quote for more than " + topQty + " x " + name + "."),
+          encodeURIComponent("Hi, I'd like a quote for more than " + orderPhrase(pricing, topQty, name) + "."),
         "_blank", "noopener"
       );
     });

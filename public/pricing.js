@@ -60,12 +60,15 @@ window.MM_PRICING = {
   // Total Merchandise "Custom Flex Phone Cases", their ladder, -10%
   "phone-cases": { minQty: 1, tiers: [{ qty: 50, unit: 3.20 }, { qty: 100, unit: 2.30 }, { qty: 250, unit: 1.98 }, { qty: 500, unit: 1.85 }, { qty: 1000, unit: 1.74 }] },
   // Discount Displays "Printed Paper Car Floor Mats", -10%.
-  // They publish a single MOQ-50 price with no volume ladder, so this is
-  // one bracket; larger runs go to WhatsApp via the "+".
+  // Only their MOQ-50 price is published; they discount larger runs but don't
+  // say by how much. Holding this rate up to 1000 would overcharge, so bigger
+  // orders go to WhatsApp via the "+" where we can pass the real break on.
   "car-mats": { minQty: 1, tiers: [{ qty: 50, unit: 1.07 }] },
   // Portfolio Display "Personalised Number Plate Surrounds", -10%.
-  // Their price is flat 100-1000+ with no volume discount, so one bracket.
-  "number-plate-surrounds": { minQty: 1, tiers: [{ qty: 100, unit: 1.99 }] },
+  // They publish one flat price that holds all the way from 100 to 1000, so
+  // the brackets below are deliberately all the same rate — a dealership
+  // ordering 500 can just add them to the basket instead of asking us.
+  "number-plate-surrounds": { minQty: 1, tiers: [{ qty: 100, unit: 1.99 }, { qty: 250, unit: 1.99 }, { qty: 500, unit: 1.99 }, { qty: 1000, unit: 1.99 }] },
 
   // 4imprint UK "Seed Paper Door Hanger", their ladder, -10%
   "door-hangers": { minQty: 1, tiers: [{ qty: 250, unit: 1.79 }, { qty: 500, unit: 1.40 }, { qty: 1000, unit: 0.98 }, { qty: 2500, unit: 0.76 }, { qty: 5000, unit: 0.62 }, { qty: 10000, unit: 0.56 }] },
@@ -76,9 +79,10 @@ window.MM_PRICING = {
   "skipping-ropes": { minQty: 1, tiers: [{ qty: 50, unit: 6.20 }, { qty: 100, unit: 4.70 }, { qty: 250, unit: 4.00 }, { qty: 500, unit: 3.70 }, { qty: 1000, unit: 3.50 }, { qty: 2500, unit: 3.10 }, { qty: 5000, unit: 2.90 }] },
 
   // Total Merchandise "Srixon AD333 Golf Balls", their ladder, -10%.
-  // Their unit is a box of 12; converted to per-ball, so brackets are
-  // multiples of 12. CHECK: we may prefer to quote per sleeve of 3.
-  "golf-balls": { minQty: 1, tiers: [{ qty: 72, unit: 3.60 }, { qty: 144, unit: 2.40 }, { qty: 288, unit: 2.10 }, { qty: 576, unit: 1.65 }, { qty: 1152, unit: 1.60 }] },
+  // Sold by the box of 12, which is also how the supplier prices them, so the
+  // quantities below are boxes — not balls.
+  "golf-balls": { minQty: 1, unitNoun: ["box", "boxes"], unitNote: "12 balls per box",
+    tiers: [{ qty: 6, unit: 43.30 }, { qty: 12, unit: 28.50 }, { qty: 24, unit: 25.50 }, { qty: 48, unit: 19.80 }, { qty: 96, unit: 19.30 }] },
 
   // Total Merchandise "3m x 1m PVC Banner", their ladder, -10%
   "banners": { minQty: 1, tiers: [{ qty: 1, unit: 79.40 }, { qty: 2, unit: 59.30 }, { qty: 3, unit: 53.90 }, { qty: 4, unit: 50.70 }, { qty: 5, unit: 48.20 }, { qty: 10, unit: 45.70 }] },
@@ -132,8 +136,7 @@ window.MM_PRICING = {
   // Total Merchandise "Beechfield Original Cuffed Beanies", their ladder, -10%
   "beanies": { minQty: 1, tiers: [{ qty: 25, unit: 7.40 }, { qty: 50, unit: 5.30 }, { qty: 100, unit: 4.60 }, { qty: 250, unit: 4.30 }, { qty: 500, unit: 4.10 }, { qty: 1000, unit: 3.80 }] },
   // Total Merchandise "Logo Classic Dress Socks", their ladder, -10%
-  //   NOTE: unit = one PAIR
-  "socks": { minQty: 1, tiers: [{ qty: 100, unit: 5.20 }, { qty: 250, unit: 4.50 }, { qty: 500, unit: 3.20 }, { qty: 1000, unit: 2.50 }] },
+  "socks": { minQty: 1, unitNoun: ["pair", "pairs"], tiers: [{ qty: 100, unit: 5.20 }, { qty: 250, unit: 4.50 }, { qty: 500, unit: 3.20 }, { qty: 1000, unit: 2.50 }] },
   // Total Merchandise "Shara Recycled Aprons", their ladder, -10%
   //   NOTE: their figures were a limited-time offer, not list price
   "aprons": { minQty: 1, tiers: [{ qty: 25, unit: 6.70 }, { qty: 50, unit: 5.50 }, { qty: 100, unit: 4.90 }, { qty: 250, unit: 4.00 }, { qty: 500, unit: 3.70 }, { qty: 1000, unit: 3.60 }] },
