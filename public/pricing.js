@@ -43,9 +43,31 @@
  *    different volumes. Check each figure against what you actually pay,
  *    especially the low-value lines where rounding to 10p moves the effective
  *    discount well away from 10%.
+ *
+ * SECOND SOURCE — Total Merchandise (totalmerchandise.co.uk)
+ *
+ *   Used for products Monday Merch does not sell. Their pages publish full
+ *   quantity/price tables, so these entries keep THEIR ladder rather than the
+ *   apparel one, because bracket structure varies by category:
+ *
+ *     apparel      MOQ 15,  about -47% by 1000   (garment cost dominates)
+ *     promo/print  MOQ 50+, about -80% by 2500   (setup cost dominates)
+ *
+ *   Same 10% undercut applied. Sub-GBP-2 lines round to the penny.
  * ---------------------------------------------------------------------------
  */
 window.MM_PRICING = {
+  // Total Merchandise "Metal Trolley Coin Keyring (exact match)", their ladder, -10%
+  "trolley-coin-keychains": { minQty: 1, tiers: [{ qty: 100, unit: 1.12 }, { qty: 250, unit: 0.62 }, { qty: 500, unit: 0.46 }, { qty: 1000, unit: 0.38 }, { qty: 2500, unit: 0.34 }] },
+  // Total Merchandise "Metal Trolley Coin Keyring (both metal keyrings)", their ladder, -10%
+  "metal-keychains": { minQty: 1, tiers: [{ qty: 100, unit: 1.12 }, { qty: 250, unit: 0.62 }, { qty: 500, unit: 0.46 }, { qty: 1000, unit: 0.38 }, { qty: 2500, unit: 0.34 }] },
+  // Total Merchandise "Recycled Plastic Keyrings (plastic keyring)", their ladder, -10%
+  "pvc-keychains": { minQty: 1, tiers: [{ qty: 50, unit: 2.70 }, { qty: 100, unit: 1.52 }, { qty: 250, unit: 0.73 }, { qty: 500, unit: 0.56 }, { qty: 1000, unit: 0.48 }, { qty: 2500, unit: 0.40 }] },
+  // Total Merchandise "Stress Balls (exact match)", their ladder, -10%
+  "stress-balls": { minQty: 1, tiers: [{ qty: 50, unit: 3.50 }, { qty: 100, unit: 1.94 }, { qty: 250, unit: 1.12 }, { qty: 500, unit: 0.90 }, { qty: 1000, unit: 0.78 }, { qty: 2500, unit: 0.71 }] },
+  // Total Merchandise "Fruit of the Loom Polo Shirts (exact match)", their ladder, -10%
+  "polo-shirts": { minQty: 1, tiers: [{ qty: 15, unit: 10.50 }, { qty: 25, unit: 9.10 }, { qty: 50, unit: 7.50 }, { qty: 100, unit: 6.70 }, { qty: 250, unit: 6.30 }, { qty: 500, unit: 5.90 }, { qty: 1000, unit: 5.60 }] },
+
   // matched to Monday Merch "Classic Backpack" (€46.68 = £40.37)
   "backpacks": { minQty: 1, tiers: [{ qty: 15, unit: 36.30 }, { qty: 25, unit: 34.50 }, { qty: 50, unit: 32.70 }, { qty: 100, unit: 30.90 }, { qty: 250, unit: 28.30 }, { qty: 500, unit: 26.10 }, { qty: 1000, unit: 24.30 }, { qty: 2500, unit: 22.50 }] },
   // matched to Monday Merch "Shape Lapel Pin" (€4.01 = £3.47)
