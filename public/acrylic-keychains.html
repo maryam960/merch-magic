@@ -484,22 +484,7 @@
 <!-- HERO -->
 <section class="hero">
   <div class="hero-left">
-    <a href="/products" class="breadcrumb-back">← All Products</a>
-    <div class="hero-badge">
-      <span class="hero-badge-dot"></span>
-      Personalised Acrylic Keychains · UK
-    </div>
-    <h1 class="hero-title">
-      Acrylic Keychains<br>
-      Bold, Bright &<br>
-      <em>Built to Shine.</em>
-    </h1>
-    <p class="hero-sub">
-      UV-printed or laser-cut acrylic keychains in gloss, frosted or glitter finishes — vivid colour, sharp edges, and a premium showcase for your logo or mascot. <strong>No minimum order. Free digital mockup.</strong> Delivered in 5–7 days.
-    </p>
-  </div>
-  <div class="hero-right">
-  <div class="hero-visual">
+<div class="hero-visual">
     <div class="hero-img-wrap">
       <img src="acrylic-keychain.png" alt="Personalised Acrylic Keychains by Merch Magic">
     </div>
@@ -514,6 +499,22 @@
       <div style="font-size:.75rem;color:var(--text-muted);margin-top:2px;">Across the UK</div>
     </div>
   </div>
+  </div>
+  <div class="hero-right">
+    <a href="/products" class="breadcrumb-back">← All Products</a>
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      Personalised Acrylic Keychains · UK
+    </div>
+    <h1 class="hero-title">
+      Acrylic Keychains<br>
+      Bold, Bright &<br>
+      <em>Built to Shine.</em>
+    </h1>
+    <p class="hero-sub">
+      UV-printed or laser-cut acrylic keychains in gloss, frosted or glitter finishes — vivid colour, sharp edges, and a premium showcase for your logo or mascot. <strong>No minimum order. Free digital mockup.</strong> Delivered in 5–7 days.
+    </p>
+  
     <div class="hero-chips">
       <span class="hero-chip"><span class="icon">✓</span> No Minimum Order</span>
       <span class="hero-chip"><span class="icon">🎨</span> Free Digital Mockup</span>
@@ -523,6 +524,7 @@
     <p class="hero-cta-note" style="margin-top:14px;">
       <strong>⚡ Usually replies within 1 hour</strong> · No obligation · Free design support
     </p>
+  
   </div>
 </section>
 
@@ -881,7 +883,31 @@
     .sticky-whatsapp-btn svg { width: 26px; height: 26px; }
     .wa-bubble { width: calc(100vw - 32px); max-width: 280px; }
   }
-</style>
+
+    /* Hero: image gets its own column, and the price sits under the
+       description instead of below the trust chips. */
+    .hero-chips{margin:26px 0 18px;}
+    @media (max-width:900px){
+      .hero{padding-top:84px;gap:20px;}
+      .hero-sub{margin:0 0 4px;}
+      .hero-badge{margin-bottom:14px;}
+      /* float cards hang ~10px off each edge, so leave them slack */
+      .hero-visual{max-width:286px;margin-left:auto;margin-right:auto;}
+      .hero-title{margin-bottom:16px;}
+      /* Phone order: image, title, price, Add to Cart — the description and
+         trust chips follow, so the price is reachable without a long scroll. */
+      .hero-right{display:flex;flex-direction:column;}
+      .hero-right > *{order:6;}
+      .hero-right > .breadcrumb-back{order:1;align-self:flex-start;}
+      /* inline-ish pills must not stretch to the flex column's width */
+      .hero-right > .hero-badge{order:2;align-self:flex-start;}
+      .hero-right > .hero-title{order:3;}
+      .hero-right > .mm-cfg{order:4;}
+      .hero-right > .mm-atc-widget{order:5;}
+      .hero-right > .hero-sub{order:7;margin-top:26px;}
+      .hero-right > .hero-chips{order:8;}
+    }
+  </style>
 <script>
 (function () {
   var bubble = document.getElementById("waBubble");

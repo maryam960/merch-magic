@@ -158,15 +158,15 @@
 </div>
 <section class="hero">
   <div class="hero-left">
+    <div class="hero-img-wrap">
+      <img src="golf-ball.png" alt="Branded Golf Balls by Merch Magic">
+    </div>
+  </div>
+  <div class="hero-right">
     <a href="/products" class="breadcrumb-back">← All Products</a>
     <div class="hero-badge"><span class="hero-badge-dot"></span>Sports & Leisure · UK</div>
     <h1 class="hero-title">Branded Golf Balls<br><em>Your Logo, Every Round.</em></h1>
     <p class="hero-sub">Custom printed golf balls are one of the few corporate gifts that get used rather than filed in a drawer. Whether you're stocking a charity golf day, thanking clients after a tournament, or putting your name on a sponsored hole, a branded ball puts your logo in someone's hand at the moment they're most relaxed — and most receptive.</p>
-  </div>
-  <div class="hero-right">
-    <div class="hero-img-wrap">
-      <img src="golf-ball.png" alt="Branded Golf Balls by Merch Magic">
-    </div>
     <div class="hero-chips">
       <span class="hero-chip">✓ No Minimum Order</span>
       <span class="hero-chip">🎨 Free Digital Mockup</span>
@@ -523,7 +523,30 @@
     .sticky-whatsapp-btn svg { width: 26px; height: 26px; }
     .wa-bubble { width: calc(100vw - 32px); max-width: 280px; }
   }
-</style>
+
+    /* Hero: image gets its own column, and the price sits under the
+       description instead of below the trust chips. */
+    .hero-chips{margin:26px 0 18px;}
+    @media (max-width:900px){
+      .hero{padding-top:84px;gap:20px;}
+      .hero-sub{margin:0 0 4px;}
+      .hero-badge{margin-bottom:14px;}
+      .hero-title{margin-bottom:16px;}
+      .hero-img-wrap{max-width:258px;margin-left:auto;margin-right:auto;}
+      /* Phone order: image, title, price, Add to Cart — the description and
+         trust chips follow, so the price is reachable without a long scroll. */
+      .hero-right{display:flex;flex-direction:column;}
+      .hero-right > *{order:6;}
+      .hero-right > .breadcrumb-back{order:1;align-self:flex-start;}
+      /* inline-ish pills must not stretch to the flex column's width */
+      .hero-right > .hero-badge{order:2;align-self:flex-start;}
+      .hero-right > .hero-title{order:3;}
+      .hero-right > .mm-cfg{order:4;}
+      .hero-right > .mm-atc-widget{order:5;}
+      .hero-right > .hero-sub{order:7;margin-top:26px;}
+      .hero-right > .hero-chips{order:8;}
+    }
+  </style>
 <script>
 (function () {
   var bubble = document.getElementById("waBubble");

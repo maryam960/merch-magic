@@ -631,7 +631,9 @@
   function injectSingleProductWidget() {
     var product = window.__PRODUCT__;
     if (!product || !product.id) return;
-    var mount = document.querySelector(".hero-chips");
+    // Sits directly under the description, above the trust chips: on a phone
+    // the chips alone pushed the price most of a screen further down.
+    var mount = document.querySelector(".hero-sub") || document.querySelector(".hero-chips");
     if (!mount) return;
 
     // When this product has pricing, show the tier + live price configurator
