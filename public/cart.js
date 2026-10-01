@@ -130,6 +130,29 @@
       ".mm-cfg-lbl small{display:block;font-weight:500;opacity:.55;margin-top:2px;}",
       ".mm-cfg-opts{display:flex;flex-wrap:wrap;gap:8px;flex:1;}",
       ".mm-tier.mm-spec{width:auto;padding:0 14px;font-size:.8rem;}",
+      ".mm-enq{margin-top:28px;border-top:1px solid rgba(30,15,58,0.10);padding-top:20px;}",
+      ".mm-enq-toggle{cursor:pointer;font-weight:700;font-size:.9rem;color:" + PURPLE + ";list-style:none;padding:6px 0;}",
+      ".mm-enq-toggle::-webkit-details-marker{display:none;}",
+      ".mm-enq-form{display:flex;flex-direction:column;gap:14px;margin-top:16px;}",
+      ".mm-enq-intro{font-size:.85rem;color:rgba(30,15,58,0.6);margin:0;}",
+      ".mm-enq-row{display:flex;gap:14px;flex-wrap:wrap;}",
+      ".mm-enq-row > label{flex:1 1 200px;}",
+      ".mm-enq-form label{display:flex;flex-direction:column;gap:6px;font-size:.82rem;font-weight:700;color:" + PURPLE_DARK + ";}",
+      ".mm-enq-lbl{display:flex;align-items:baseline;gap:5px;}",
+      ".mm-enq-lbl i{color:" + PURPLE + ";font-style:normal;}",
+      ".mm-enq-form label small{font-weight:500;opacity:.5;}",
+      ".mm-enq-form input,.mm-enq-form textarea{font:inherit;font-size:.9rem;font-weight:400;padding:11px 13px;" +
+        "border:1px solid rgba(30,15,58,0.18);border-radius:12px;background:#fff;color:" + PURPLE_DARK + ";width:100%;}",
+      ".mm-enq-form input:focus,.mm-enq-form textarea:focus{outline:2px solid " + PURPLE + ";outline-offset:1px;border-color:transparent;}",
+      ".mm-enq-form textarea{resize:vertical;min-height:76px;}",
+      ".mm-enq-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}",
+      ".mm-enq-send{margin-top:4px;padding:13px;border:none;border-radius:100px;background:" + PURPLE + ";color:#fff;" +
+        "font-weight:700;font-size:.92rem;cursor:pointer;}",
+      ".mm-enq-send:disabled{opacity:.6;cursor:default;}",
+      ".mm-enq-status{margin:0;font-size:.82rem;min-height:1em;}",
+      ".mm-enq-status.err{color:#b91c1c;}",
+      ".mm-enq-done{padding:18px;border-radius:14px;background:#f5f3ff;font-size:.9rem;color:" + PURPLE_DARK + ";}",
+      ".mm-enq-done p{margin:6px 0 0;font-weight:400;color:rgba(30,15,58,0.7);}",
       ".mm-tier{min-width:46px;padding:9px 12px;border:1px solid rgba(30,15,58,0.15);border-radius:10px;background:#fff;cursor:pointer;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:700;color:" + PURPLE_DARK + ";}",
       ".mm-tier:hover{border-color:" + PURPLE + ";}",
       ".mm-tier.on{border-color:" + PURPLE_DARK + ";box-shadow:inset 0 0 0 1px " + PURPLE_DARK + ";}",
@@ -318,9 +341,103 @@
       '<div style="max-width:640px;margin:32px auto 0;">' +
       '<p class="mm-cart-foot-note" style="text-align:center;">Have artwork or reference files? Attach them directly in the WhatsApp chat once your order opens there.</p>' +
       '<a class="mm-btn-checkout" id="cart-page-checkout" href="' + checkoutUrl() + '" target="_blank">💬 Checkout on WhatsApp</a>' +
+      enquiryFormHTML() +
       "</div>";
     cart.forEach(function (item) {
       wireItemRow(root.querySelector('.mm-cart-item[data-id="' + cssEscape(item.id) + '"]'), item.id);
+    });
+    wireEnquiryForm(root);
+  }
+
+  /* ── Email enquiry: the alternative to WhatsApp ──────────────────────────
+   * Plenty of corporate buyers can't or won't use WhatsApp, so the same cart
+   * can be sent as an email enquiry. The cart lines travel with it — nobody
+   * retypes what they already chose.
+   */
+  function enquiryFormHTML() {
+    return (
+      '<details class="mm-enq">' +
+      '<summary class="mm-enq-toggle">Prefer email? Send your enquiry instead →</summary>' +
+      '<form class="mm-enq-form" novalidate>' +
+      '<p class="mm-enq-intro">We\'ll reply with a quote and a free mockup. Your cart is attached automatically.</p>' +
+      '<div class="mm-enq-row">' +
+      '<label><span class="mm-enq-lbl">Your name<i aria-hidden="true">*</i></span>' +
+      '<input name="name" required autocomplete="name"></label>' +
+      '<label><span class="mm-enq-lbl">Email<i aria-hidden="true">*</i></span>' +
+      '<input name="email" type="email" required autocomplete="email"></label>' +
+      "</div>" +
+      '<div class="mm-enq-row">' +
+      '<label><span class="mm-enq-lbl">Phone<small>optional</small></span>' +
+      '<input name="phone" type="tel" autocomplete="tel"></label>' +
+      '<label><span class="mm-enq-lbl">Company<small>optional</small></span>' +
+      '<input name="company" autocomplete="organization"></label>' +
+      "</div>" +
+      '<label><span class="mm-enq-lbl">Needed by<small>optional</small></span>' +
+      '<input name="neededBy" type="date"></label>' +
+      '<label><span class="mm-enq-lbl">Anything else?<small>optional</small></span>' +
+      '<textarea name="notes" rows="3" placeholder="Colours, logo placement, deadlines, delivery address…"></textarea></label>' +
+      // Honeypot: hidden from people, irresistible to bots.
+      '<div class="mm-enq-hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>' +
+      '<button type="submit" class="mm-enq-send">Send enquiry</button>' +
+      '<p class="mm-enq-status" role="status" aria-live="polite"></p>' +
+      "</form>" +
+      "</details>"
+    );
+  }
+
+  function wireEnquiryForm(root) {
+    var form = root.querySelector(".mm-enq-form");
+    if (!form) return;
+    var btn = form.querySelector(".mm-enq-send");
+    var status = form.querySelector(".mm-enq-status");
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var data = {};
+      ["name", "email", "phone", "company", "neededBy", "notes", "website"].forEach(function (k) {
+        data[k] = (form.elements[k] && form.elements[k].value || "").trim();
+      });
+
+      if (!data.name) return fail("Please tell us your name.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return fail("Please enter a valid email address.");
+
+      var cart = getCart();
+      if (!cart.length) return fail("Your cart is empty.");
+      data.items = cart.map(function (i) {
+        return { id: i.id, name: i.name, qty: i.qty, notes: i.notes || "" };
+      });
+
+      btn.disabled = true;
+      btn.textContent = "Sending…";
+      status.className = "mm-enq-status";
+      status.textContent = "";
+
+      fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      })
+        .then(function (res) {
+          return res.json().then(function (j) { return { ok: res.ok, body: j }; });
+        })
+        .then(function (r) {
+          if (!r.ok) throw new Error(r.body && r.body.error);
+          form.innerHTML =
+            '<div class="mm-enq-done"><strong>Enquiry sent.</strong>' +
+            "<p>We'll come back to you by email, usually within an hour during UK business hours. " +
+            "If it's urgent, message us on WhatsApp above.</p></div>";
+        })
+        .catch(function (err) {
+          btn.disabled = false;
+          btn.textContent = "Send enquiry";
+          fail(err.message || "We couldn't send that just now — please message us on WhatsApp.");
+        });
+
+      function fail(msg) {
+        status.className = "mm-enq-status err";
+        status.textContent = msg;
+        return false;
+      }
     });
   }
 
