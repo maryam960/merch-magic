@@ -131,12 +131,18 @@
       ".mm-cfg-lbl small{display:block;font-weight:500;opacity:.55;margin-top:2px;}",
       ".mm-cfg-opts{display:flex;flex-wrap:wrap;gap:8px;flex:1;}",
       ".mm-tier.mm-spec{width:auto;padding:0 14px;font-size:.8rem;}",
+      ".mm-card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;}",
+      ".product-img{position:relative;}",
+      ".mm-qa-btn{position:absolute;left:50%;bottom:12px;transform:translate(-50%,8px);z-index:3;",
+        "font:700 .8rem inherit;padding:9px 18px;border-radius:100px;cursor:pointer;border:none;",
+        "background:" + PURPLE + ";color:#fff;white-space:nowrap;box-shadow:0 6px 18px rgba(30,15,58,.25);",
+        "opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;}",
+      ".product-card:hover .mm-qa-btn,.product-card:focus-within .mm-qa-btn{opacity:1;transform:translate(-50%,0);pointer-events:auto;}",
+      ".mm-qa-btn:focus-visible{outline:2px solid #fff;outline-offset:2px;}",
+      "@media (hover:none){.mm-qa-btn{opacity:1;transform:translate(-50%,0);pointer-events:auto;}}",
+      "@media (prefers-reduced-motion:reduce){.mm-qa-btn{transition:none;}}",
       ".mm-card-qty{font-size:.72rem;font-weight:600;color:" + PURPLE + ";background:" + PURPLE_PALE + ";border-radius:100px;padding:3px 9px;white-space:nowrap;}",
-      ".mm-card-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;}",
-      ".mm-qa-btn{position:relative;z-index:2;font:700 .78rem inherit;padding:7px 14px;border-radius:100px;cursor:pointer;",
         "border:1px solid " + PURPLE + ";background:transparent;color:" + PURPLE + ";white-space:nowrap;transition:background .15s,color .15s;}",
-      ".mm-qa-btn:hover{background:" + PURPLE + ";color:#fff;}",
-      ".mm-qa-btn:focus-visible{outline:2px solid " + PURPLE + ";outline-offset:2px;}",
       ".mm-qa-overlay{position:fixed;inset:0;z-index:9999;background:rgba(30,15,58,.45);backdrop-filter:blur(2px);",
         "display:flex;align-items:center;justify-content:center;padding:20px;}",
       ".mm-qa-panel{background:#fff;border-radius:20px;max-width:460px;width:100%;max-height:90vh;overflow:auto;",
@@ -502,10 +508,15 @@
           '<span class="mm-card-qty">' + atQty.toLocaleString("en-GB") + "+ " + pricing.noun[1] + "</span>";
       }
 
+      if (meta.innerHTML) body.appendChild(meta);
+
+      // Overlaid on the photo and revealed on hover. Hover does not exist on a
+      // touch screen, so there it stays visible — a hover-only control would
+      // simply be unreachable on a phone.
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "mm-qa-btn";
-      btn.textContent = pricing ? "+ Add" : "Get a quote";
+      btn.textContent = pricing ? "Quick add" : "Get a quote";
       btn.setAttribute("aria-label",
         (pricing ? "Choose a quantity of " : "Ask for a quote for ") + item.name);
       btn.addEventListener("click", function (e) {
@@ -513,8 +524,8 @@
         e.stopPropagation();
         openQuickAdd(item, pricing);
       });
-      meta.appendChild(btn);
-      body.appendChild(meta);
+      var imgWrap = card.querySelector(".product-img");
+      (imgWrap || body).appendChild(btn);
     });
   }
 
