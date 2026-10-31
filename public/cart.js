@@ -192,6 +192,8 @@
       ".mm-price-total{font-family:'Space Grotesk',sans-serif;font-size:1.9rem;font-weight:800;letter-spacing:-.02em;color:" + PURPLE_DARK + ";line-height:1;}",
       ".mm-price-unit{font-size:.8rem;color:rgba(30,15,58,0.5);margin-top:6px;}",
       ".mm-price-vat{font-size:.72rem;color:rgba(30,15,58,0.38);margin-top:2px;}",
+      ".mm-price-guide{font-size:.72rem;line-height:1.5;color:rgba(30,15,58,0.46);margin-top:8px;",
+        "padding-top:8px;border-top:1px dashed rgba(30,15,58,0.12);max-width:46ch;}",
       ".mm-smallorder{padding:14px 0 2px;}",
       ".mm-smallorder-h{font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:800;color:" + PURPLE_DARK + ";margin-bottom:4px;}",
       ".mm-smallorder-p{font-size:.82rem;color:rgba(30,15,58,0.55);line-height:1.5;margin-bottom:12px;}",
@@ -727,6 +729,9 @@
         '<div class="mm-price-unit"></div>' +
         '<div class="mm-price-vat">' + (pricing.unitNote ? escapeHtml(pricing.unitNote) + " · " : "") +
           "Excludes VAT · free digital mockup before production</div>" +
+        // what is quoted here is a standard print; artwork changes it
+        '<div class="mm-price-guide">Guide price. Your final quote depends on the design — ' +
+          "the print method, how many colours, and where it goes. We'll confirm it with your mockup.</div>" +
       "</div>" +
       '<div class="mm-smallorder" style="display:none;">' +
         '<div class="mm-smallorder-h">Small order? No problem.</div>' +
