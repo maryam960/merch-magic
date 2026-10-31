@@ -10,6 +10,7 @@
   var WHATSAPP_NUMBER = "447892734800";
   var PURPLE = "#5b21b6";
   var PURPLE_DARK = "#1e0f3a";
+  var PURPLE_PALE = "#ede9fe";
   var GREEN = "#25D366";
 
   /* ── Cart data layer ── */
@@ -130,6 +131,12 @@
       ".mm-cfg-lbl small{display:block;font-weight:500;opacity:.55;margin-top:2px;}",
       ".mm-cfg-opts{display:flex;flex-wrap:wrap;gap:8px;flex:1;}",
       ".mm-tier.mm-spec{width:auto;padding:0 14px;font-size:.8rem;}",
+      ".mm-card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;margin-top:10px;}",
+      ".mm-card-price{font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:1.05rem;color:" + PURPLE_DARK + ";letter-spacing:-.01em;white-space:nowrap;}",
+      ".mm-card-price em{font-family:inherit;font-style:normal;font-weight:600;font-size:.72rem;opacity:.5;margin-right:3px;}",
+      ".mm-card-price small{font-weight:600;font-size:.72rem;opacity:.45;margin-left:1px;}",
+      ".mm-card-qty{font-size:.72rem;font-weight:600;color:" + PURPLE + ";background:" + PURPLE_PALE + ";border-radius:100px;padding:3px 9px;white-space:nowrap;}",
+      ".mm-card-poa{font-size:.78rem;font-weight:600;color:rgba(30,15,58,0.45);}",
       ".mm-enq{margin-top:28px;border-top:1px solid rgba(30,15,58,0.10);padding-top:20px;}",
       ".mm-enq-toggle{cursor:pointer;font-weight:700;font-size:.9rem;color:" + PURPLE + ";list-style:none;padding:6px 0;}",
       ".mm-enq-toggle::-webkit-details-marker{display:none;}",
@@ -169,10 +176,6 @@
       ".mm-smallorder-btn{display:inline-flex;align-items:center;justify-content:center;background:#25D366;color:#fff;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:100px;}",
       ".mm-smallorder-btn:hover{opacity:.9;}",
       ".product-img{position:relative;}",
-      ".mm-quickadd{position:absolute;right:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:none;border-radius:100px;background:rgba(30,15,58,0.92);color:#fff;font-family:'Inter',sans-serif;font-size:.76rem;font-weight:700;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(30,15,58,.22);transition:background .2s,transform .2s;}",
-      ".mm-quickadd:hover{background:" + PURPLE + ";transform:translateY(-1px);}",
-      ".mm-quickadd.done{background:#25D366;}",
-      "@media (max-width:600px){.mm-quickadd{right:8px;bottom:8px;padding:7px 11px;font-size:.72rem;}}",
       ".mm-atc-qty{display:flex;align-items:center;gap:0;border:1px solid rgba(30,15,58,0.15);border-radius:100px;overflow:hidden;background:#fff;}",
       ".mm-atc-qty button{width:36px;height:40px;border:none;background:#fff;cursor:pointer;font-size:1.1rem;color:" + PURPLE_DARK + ";}",
       ".mm-atc-qty button:hover{background:#f0f0ee;}",
@@ -441,53 +444,50 @@
     });
   }
 
-  /* ── Quick Add on catalogue cards ── */
-  function injectQuickAdd() {
+  /* ── Catalogue cards: price and bracket ──────────────────────────────────
+   * Monday Merch leads with a price on every card; ours showed none at all.
+   * The old "+ Add 50" button read as an instruction to add fifty of
+   * something nobody had configured yet, so the number is now information:
+   * what it costs, and the quantity that rate starts at. It is deliberately
+   * not called a minimum — the site has none, and under that quantity we
+   * quote by hand rather than refuse the order.
+   */
+  function injectCardMeta() {
     var cards = document.querySelectorAll(".product-card");
     if (!cards.length) return;
 
     Array.prototype.forEach.call(cards, function (card) {
-      if (card.querySelector(".mm-quickadd")) return;
-      var imgWrap = card.querySelector(".product-img");
-      var img = card.querySelector("img");
-      var nameEl = card.querySelector(".product-name");
+      if (card.querySelector(".mm-card-meta")) return;
+      var body = card.querySelector(".product-body");
       var view = card.querySelector("a.btn-view");
-      if (!imgWrap || !img || !nameEl || !view) return;
+      if (!body || !view) return;
 
       var slug = (view.getAttribute("href") || "").replace(/^\//, "");
-      if (!slug) return;
+      var pricing = slug ? pricingFor(slug) : null;
 
-      var item = { id: slug, name: nameEl.textContent.trim(), image: img.getAttribute("src") };
+      var meta = document.createElement("div");
+      meta.className = "mm-card-meta";
 
-      // add at the lowest priced bracket where we have one, otherwise a single unit
-      var pricing = pricingFor(slug);
-      // A product sold in specs has no single right thing to quick-add, and the
-      // price swings on the choice — send those to the page to pick one.
-      if (pricing && pricing.variants) return;
-      var qty = pricing ? pricing.tiers[0].qty : 1;
-      // "+ Add 250" for plain pieces, but "+ Add 6 boxes" where the unit isn't
-      // a piece, so the number on the card can't be read as a piece count.
-      var label = !pricing ? "+ Add"
-        : pricing.noun[1] === "pcs" ? "+ Add " + qty
-        : "+ Add " + countOf(pricing, qty);
+      if (!pricing) {
+        meta.innerHTML = '<span class="mm-card-poa">Price on request</span>';
+        body.appendChild(meta);
+        return;
+      }
 
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "mm-quickadd";
-      btn.textContent = label;
-      btn.setAttribute("aria-label", "Add " + countOf(pricing, qty) + " " + item.name + " to cart");
-      btn.addEventListener("click", function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        addToCart(item, qty);
-        btn.classList.add("done");
-        btn.textContent = "✓ Added";
-        setTimeout(function () {
-          btn.classList.remove("done");
-          btn.textContent = label;
-        }, 1600);
+      // with variants the entry price is the cheapest spec's cheapest bracket
+      var ladders = pricing.variants
+        ? pricing.variants.map(function (v) { return v.tiers; })
+        : [pricing.tiers];
+      var best = null, atQty = null;
+      ladders.forEach(function (tiers) {
+        if (best === null || tiers[0].unit < best) { best = tiers[0].unit; atQty = tiers[0].qty; }
       });
-      imgWrap.appendChild(btn);
+
+      meta.innerHTML =
+        '<span class="mm-card-price"><em>from</em>' + money(best) +
+        '<small>/' + pricing.noun[0] + "</small></span>" +
+        '<span class="mm-card-qty">' + atQty.toLocaleString("en-GB") + "+ " + pricing.noun[1] + "</span>";
+      body.appendChild(meta);
     });
   }
 
@@ -836,7 +836,7 @@
     renderBadge();
     renderDrawer();
     injectSingleProductWidget();
-    injectQuickAdd();
+    injectCardMeta();
     renderCartPage();
   }
 
