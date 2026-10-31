@@ -76,7 +76,7 @@
     if (!cart.length) return "";
     var lines = ["Hi! I'd like to order the following:", ""];
     cart.forEach(function (item, idx) {
-      lines.push((idx + 1) + ". " + item.name + " — Qty: " + item.qty);
+      lines.push((idx + 1) + ". " + item.name + " x " + item.qty);
       if (item.notes && item.notes.trim()) {
         lines.push("   Note: " + item.notes.trim());
       }
@@ -193,7 +193,7 @@
       ".mm-price-unit{font-size:.8rem;color:rgba(30,15,58,0.5);margin-top:6px;}",
       ".mm-price-vat{font-size:.72rem;color:rgba(30,15,58,0.38);margin-top:2px;}",
       ".mm-price-guide{font-size:.72rem;line-height:1.5;color:rgba(30,15,58,0.46);margin-top:8px;",
-        "padding-top:8px;border-top:1px dashed rgba(30,15,58,0.12);max-width:46ch;}",
+        "padding-top:8px;border-top:1px solid rgba(30,15,58,0.09);max-width:46ch;}",
       ".mm-smallorder{padding:14px 0 2px;}",
       ".mm-smallorder-h{font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:800;color:" + PURPLE_DARK + ";margin-bottom:4px;}",
       ".mm-smallorder-p{font-size:.82rem;color:rgba(30,15,58,0.55);line-height:1.5;margin-bottom:12px;}",
@@ -457,7 +457,7 @@
         .catch(function (err) {
           btn.disabled = false;
           btn.textContent = "Send enquiry";
-          fail(err.message || "We couldn't send that just now — please message us on WhatsApp.");
+          fail(err.message || "We couldn't send that just now. Please message us on WhatsApp.");
         });
 
       function fail(msg) {
@@ -600,7 +600,7 @@
       add.addEventListener("click", function () {
         var v = cfg.getVariant ? cfg.getVariant() : null;
         var line = v
-          ? { id: item.id + "::" + v.name, name: item.name + " — " + v.name, image: item.image }
+          ? { id: item.id + "::" + v.name, name: item.name + " (" + v.name + ")", image: item.image }
           : item;
         addToCart(line, cfg.getQty());
         closeQuickAdd();
@@ -730,12 +730,12 @@
         '<div class="mm-price-vat">' + (pricing.unitNote ? escapeHtml(pricing.unitNote) + " · " : "") +
           "Excludes VAT · free digital mockup before production</div>" +
         // what is quoted here is a standard print; artwork changes it
-        '<div class="mm-price-guide">Guide price. Your final quote depends on the design — ' +
-          "the print method, how many colours, and where it goes. We'll confirm it with your mockup.</div>" +
+        '<div class="mm-price-guide">Guide price. Your final quote depends on the print ' +
+          "method, how many colours, and where the design goes. We'll confirm it with your mockup.</div>" +
       "</div>" +
       '<div class="mm-smallorder" style="display:none;">' +
         '<div class="mm-smallorder-h">Small order? No problem.</div>' +
-        '<p class="mm-smallorder-p">We have no minimum order — under ' + countOf(pricing, pricing.tiers[0].qty) +
+        '<p class="mm-smallorder-p">We have no minimum order. Under ' + countOf(pricing, pricing.tiers[0].qty) +
           ' we quote you directly so you get the right price for the run.</p>' +
         '<a class="mm-smallorder-btn" target="_blank" rel="noopener">Get a quote on WhatsApp</a>' +
       "</div>";
@@ -935,7 +935,7 @@
       // not the same item, and the quote has to say which is which.
       var v = cfg && cfg.getVariant ? cfg.getVariant() : null;
       var line = v
-        ? { id: product.id + "::" + v.name, name: product.name + " — " + v.name, image: product.image }
+        ? { id: product.id + "::" + v.name, name: product.name + " (" + v.name + ")", image: product.image }
         : product;
       addToCart(line, currentQty());
       atcBtn.textContent = "✓ Added";
