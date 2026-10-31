@@ -486,7 +486,7 @@
   <div class="hero-left">
 <div class="hero-visual">
     <div class="hero-img-wrap">
-      <img src="trolley-coin-keychain.png" alt="Personalised Trolley Coin Keychains by Merch Magic">
+      <picture><source srcset="trolley-coin-keychain.webp" type="image/webp"><img src="trolley-coin-keychain.png" alt="Personalised Trolley Coin Keychains by Merch Magic"></picture>
     </div>
     <div class="hero-float-card float-card-1">
       <div class="float-card-label">Customer Rating</div>
@@ -605,7 +605,7 @@
       </div>
     </div>
     <div class="why-img-wrap">
-      <img src="trolley-coin-keychain.png" alt="Personalised Trolley Coin Keychains detail">
+      <picture><source srcset="trolley-coin-keychain.webp" type="image/webp"><img src="trolley-coin-keychain.png" alt="Personalised Trolley Coin Keychains detail"></picture>
     </div>
   </div>
 </section>
@@ -756,19 +756,19 @@
   <p class="related-sub">More custom branded merch — same no-minimum, free-mockup service.</p>
   <div class="related-grid">
       <a href="/acrylic-keychains" class="related-card">
-        <img src="acrylic-keychain.png" alt="Acrylic Keychains" loading="lazy">
+        <picture><source srcset="acrylic-keychain.webp" type="image/webp"><img src="acrylic-keychain.png" alt="Acrylic Keychains" loading="lazy"></picture>
         <span>Acrylic Keychains</span>
       </a>
       <a href="/wood-keychains" class="related-card">
-        <img src="wood-keychain.png" alt="Wooden Keychains" loading="lazy">
+        <picture><source srcset="wood-keychain.webp" type="image/webp"><img src="wood-keychain.png" alt="Wooden Keychains" loading="lazy"></picture>
         <span>Wooden Keychains</span>
       </a>
       <a href="/pvc-keychains" class="related-card">
-        <img src="keychains.png" alt="Personalised PVC Keychains" loading="lazy">
+        <picture><source srcset="keychains.webp" type="image/webp"><img src="keychains.png" alt="Personalised PVC Keychains" loading="lazy"></picture>
         <span>Personalised PVC Keychains</span>
       </a>
       <a href="/leather-keychains" class="related-card">
-        <img src="leather-keychain.png" alt="Leather Keychains" loading="lazy">
+        <picture><source srcset="leather-keychain.webp" type="image/webp"><img src="leather-keychain.png" alt="Leather Keychains" loading="lazy"></picture>
         <span>Leather Keychains</span>
       </a>
   </div>
@@ -907,6 +907,18 @@
       .hero-right > .hero-sub{order:7;margin-top:26px;}
       .hero-right > .hero-chips{order:8;}
     }
+  
+    /* Four-across steps need ~1200px and the trust row ~1000px, but the stacked
+       overrides only began at 900px — so 900-1200px overflowed sideways
+       and the last trust item wrapped to a line on its own. */
+    @media (max-width:1200px){
+      .trust-bar{padding:20px 24px;gap:24px;}
+      .trust-div{display:none;}
+    }
+  
+    /* The picture wrapper must not break the layout chain: display:contents keeps the
+       <img> as a layout child of whatever wrapped it before. */
+    picture{display:contents;}
   </style>
 <script>
 (function () {

@@ -157,7 +157,7 @@
 <section class="hero">
   <div class="hero-left">
     <div class="hero-img-wrap">
-      <img src="polo.png" alt="Polo Shirts by Merch Magic">
+      <picture><source srcset="polo.webp" type="image/webp"><img src="polo.png" alt="Polo Shirts by Merch Magic"></picture>
     </div>
   </div>
   <div class="hero-right">
@@ -223,7 +223,7 @@
       </div>
     </div>
     <div class="why-img">
-      <img src="polo.png" alt="Polo Shirts">
+      <picture><source srcset="polo.webp" type="image/webp"><img src="polo.png" alt="Polo Shirts"></picture>
     </div>
   </div>
 </section>
@@ -236,28 +236,28 @@
   <div class="steps-wrapper">
     <div class="step-card">
       <div class="step-badge">1</div>
-      <div class="step-illustration"><img src="Step1.png" alt="Tell us what you want" loading="lazy"></div>
+      <div class="step-illustration"><picture><source srcset="Step1.webp" type="image/webp"><img src="Step1.png" alt="Tell us what you want" loading="lazy"></picture></div>
       <h3>You tell us what you want</h3>
       <p>Share your idea, design, colours and any instructions.</p>
     </div>
     <div class="step-arrow">→</div>
     <div class="step-card">
       <div class="step-badge">2</div>
-      <div class="step-illustration"><img src="Step2.png" alt="Digital mockups" loading="lazy"></div>
+      <div class="step-illustration"><picture><source srcset="Step2.webp" type="image/webp"><img src="Step2.png" alt="Digital mockups" loading="lazy"></picture></div>
       <h3>We send you free digital mockups</h3>
       <p>We create and send you digital mockups as per your instructions.</p>
     </div>
     <div class="step-arrow">→</div>
     <div class="step-card">
       <div class="step-badge">3</div>
-      <div class="step-illustration"><img src="Step3.png" alt="Confirm order" loading="lazy"></div>
+      <div class="step-illustration"><picture><source srcset="Step3.webp" type="image/webp"><img src="Step3.png" alt="Confirm order" loading="lazy"></picture></div>
       <h3>You confirm and place the order</h3>
       <p>You're happy with the mockup? Confirm and place your order.</p>
     </div>
     <div class="step-arrow">→</div>
     <div class="step-card">
       <div class="step-badge">4</div>
-      <div class="step-illustration"><img src="Step4.png" alt="Ship to you" loading="lazy"></div>
+      <div class="step-illustration"><picture><source srcset="Step4.webp" type="image/webp"><img src="Step4.png" alt="Ship to you" loading="lazy"></picture></div>
       <h3>We fulfill it and ship it to you</h3>
       <p>We produce, quality check, pack and ship it to your door.</p>
     </div>
@@ -345,19 +345,19 @@
   <p class="related-sub">More custom branded merch — same no-minimum, free-mockup service.</p>
   <div class="related-grid">
       <a href="/caps" class="related-card">
-        <img src="cap.png" alt="Caps" loading="lazy">
+        <picture><source srcset="cap.webp" type="image/webp"><img src="cap.png" alt="Caps" loading="lazy"></picture>
         <span>Caps</span>
       </a>
       <a href="/jackets" class="related-card">
-        <img src="gilet.png" alt="Jackets &amp; Gilets" loading="lazy">
+        <picture><source srcset="gilet.webp" type="image/webp"><img src="gilet.png" alt="Jackets &amp; Gilets" loading="lazy"></picture>
         <span>Jackets &amp; Gilets</span>
       </a>
       <a href="/sportswear" class="related-card">
-        <img src="sportswear.png" alt="Sportswear" loading="lazy">
+        <picture><source srcset="sportswear.webp" type="image/webp"><img src="sportswear.png" alt="Sportswear" loading="lazy"></picture>
         <span>Sportswear</span>
       </a>
       <a href="/beanies" class="related-card">
-        <img src="beanie.png" alt="Beanies" loading="lazy">
+        <picture><source srcset="beanie.webp" type="image/webp"><img src="beanie.png" alt="Beanies" loading="lazy"></picture>
         <span>Beanies</span>
       </a>
   </div>
@@ -482,6 +482,21 @@
       .hero-right > .hero-sub{order:7;margin-top:26px;}
       .hero-right > .hero-chips{order:8;}
     }
+  
+    /* Four-across steps need ~1200px and the trust row ~1000px, but the stacked
+       overrides only began at 900px — so 900-1200px overflowed sideways
+       and the last trust item wrapped to a line on its own. */
+    @media (max-width:1200px){
+      .trust-bar{padding:20px 24px;gap:24px;}
+      .trust-div{display:none;}
+      .steps-wrapper{flex-direction:column;gap:0;overflow:hidden;}
+      .step-card{min-height:auto;width:100%;}
+      .step-arrow{align-self:center;transform:rotate(90deg);padding:4px 0;font-size:1.2rem;}
+    }
+  
+    /* The picture wrapper must not break the layout chain: display:contents keeps the
+       <img> as a layout child of whatever wrapped it before. */
+    picture{display:contents;}
   </style>
 <script>
 (function () {
