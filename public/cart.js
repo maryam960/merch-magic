@@ -142,7 +142,6 @@
       "@media (hover:none){.mm-qa-btn{opacity:1;transform:translate(-50%,0);pointer-events:auto;}}",
       "@media (prefers-reduced-motion:reduce){.mm-qa-btn{transition:none;}}",
       ".mm-card-from{font-size:.78rem;font-weight:500;color:rgba(30,15,58,0.42);}",
-      ".mm-card-qty{font-size:.72rem;font-weight:600;color:" + PURPLE + ";background:" + PURPLE_PALE + ";border-radius:100px;padding:3px 9px;white-space:nowrap;}",
         "border:1px solid " + PURPLE + ";background:transparent;color:" + PURPLE + ";white-space:nowrap;transition:background .15s,color .15s;}",
       ".mm-qa-overlay{position:fixed;inset:0;z-index:9999;background:rgba(30,15,58,.45);backdrop-filter:blur(2px);",
         "display:flex;align-items:center;justify-content:center;padding:20px;}",
@@ -505,12 +504,10 @@
         ladders.forEach(function (tiers) {
           if (best === null || tiers[0].unit < best) { best = tiers[0].unit; atQty = tiers[0].qty; }
         });
-        // The unit is dropped for plain pieces, but kept where it isn't one:
-        // "6+" on golf balls sold by the box would read as six balls.
+        // The unit is kept where it isn't a piece, so "from £43.30" on golf
+        // balls can't be read as the price of one ball.
         var plain = pricing.noun[1] === "pcs";
         meta.innerHTML =
-          '<span class="mm-card-qty">' + atQty.toLocaleString("en-GB") + "+" +
-            (plain ? "" : " " + pricing.noun[1]) + "</span>" +
           '<span class="mm-card-from">from ' + money(best) +
             (plain ? "" : "/" + pricing.noun[0]) + "</span>";
       }
