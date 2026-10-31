@@ -159,6 +159,7 @@
     <div class="hero-img-wrap">
       <picture><source srcset="padel-racket.webp" type="image/webp"><img src="padel-racket.png" alt="Branded Padel Rackets by Merch Magic"></picture>
     </div>
+    <div class="hero-thumbs" role="tablist" aria-label="Product views"><button type="button" class="hero-thumb is-on" role="tab" aria-selected="true" tabindex="0" aria-label="Full product view" data-webp="padel-racket.webp" data-png="padel-racket.png" data-alt="Branded Padel Rackets by Merch Magic"><picture><source srcset="padel-racket.webp" type="image/webp"><img src="padel-racket.png" alt="" loading="lazy"></picture></button><button type="button" class="hero-thumb" role="tab" aria-selected="false" tabindex="-1" aria-label="Print detail" data-webp="padel-racket-d1.webp" data-png="padel-racket.png" data-alt="Branded Padel Rackets by Merch Magic — close-up of the printed logo"><picture><source srcset="padel-racket-d1.webp" type="image/webp"><img src="padel-racket.png" alt="" loading="lazy"></picture></button><button type="button" class="hero-thumb" role="tab" aria-selected="false" tabindex="-1" aria-label="Material detail" data-webp="padel-racket-d2.webp" data-png="padel-racket.png" data-alt="Branded Padel Rackets by Merch Magic — close-up of the material"><picture><source srcset="padel-racket-d2.webp" type="image/webp"><img src="padel-racket.png" alt="" loading="lazy"></picture></button></div>
   </div>
   <div class="hero-right">
     <a href="/products" class="breadcrumb-back">← All Products</a>
@@ -490,6 +491,21 @@
     /* The picture wrapper must not break the layout chain: display:contents keeps the
        <img> as a layout child of whatever wrapped it before. */
     picture{display:contents;}
+  
+    /* Product gallery: main photo plus two detail crops of it. */
+    .hero-thumbs{display:flex;gap:10px;margin-top:12px;max-width:480px;}
+    .hero-thumb{flex:1 1 0;min-width:0;aspect-ratio:1/1;padding:0;cursor:pointer;overflow:hidden;
+      border:1.5px solid var(--border);border-radius:14px;background:var(--accent-pale);
+      transition:border-color .15s ease,transform .15s ease;}
+    .hero-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+    .hero-thumb:hover{transform:translateY(-2px);}
+    .hero-thumb.is-on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(91,33,182,.18);}
+    .hero-thumb:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+    @media (prefers-reduced-motion:reduce){.hero-thumb{transition:none;}.hero-thumb:hover{transform:none;}}
+    /* thumbs follow the image's width once it is capped and centred */
+    @media (max-width:900px){
+      .hero-thumbs{max-width:258px;margin-left:auto;margin-right:auto;}
+    }
   </style>
 <script>
 (function () {
@@ -519,6 +535,7 @@
 
 <script>window.__PRODUCT__ = { id: "padel-rackets", name: "Padel Rackets", image: "padel-racket.png" };</script>
 <script src="pricing.js" defer></script>
+<script src="gallery.js" defer></script>
 <script src="cart.js" defer></script>
 <script type="application/ld+json">
 {
