@@ -103,7 +103,7 @@ export async function POST(request: NextRequest) {
     request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
   if (rateLimited(ip)) {
     return NextResponse.json(
-      { error: "That's a lot of enquiries in a short time — please message us on WhatsApp instead." },
+      { error: "That's a lot of enquiries in a short time. Please message us on WhatsApp instead." },
       { status: 429 }
     );
   }
@@ -164,7 +164,7 @@ export async function POST(request: NextRequest) {
         }</td>
           <td style="padding:8px 12px;border-bottom:1px solid #eee;white-space:nowrap;">${l.qty} ${l.unitLabel}</td>
           <td style="padding:8px 12px;border-bottom:1px solid #eee;white-space:nowrap;">${
-            l.unit === null ? "—" : money(l.unit)
+            l.unit === null ? "n/a" : money(l.unit)
           }</td>
           <td style="padding:8px 12px;border-bottom:1px solid #eee;white-space:nowrap;text-align:right;">${
             l.lineTotal === null ? "Quote required" : money(l.lineTotal)
@@ -197,7 +197,7 @@ export async function POST(request: NextRequest) {
       </table>
       ${notes ? `<p style="margin-top:24px;"><strong>Notes</strong><br>${escapeHtml(notes).replace(/\n/g, "<br>")}</p>` : ""}
       <p style="margin-top:24px;color:#888;font-size:12px;">
-        Prices recalculated on the server from pricing.js at the time of sending. Indicative only — not a quote.
+        Prices recalculated on the server from pricing.js at the time of sending. Indicative only, not a quote.
       </p>
     </div>`;
 
@@ -211,7 +211,7 @@ export async function POST(request: NextRequest) {
     lines
       .map(
         (l) =>
-          `- ${l.name} — ${l.qty} ${l.unitLabel} @ ${l.unit === null ? "quote required" : money(l.unit)}` +
+          `- ${l.name}, ${l.qty} ${l.unitLabel} @ ${l.unit === null ? "quote required" : money(l.unit)}` +
           (l.lineTotal === null ? "" : ` = ${money(l.lineTotal)}`) +
           (l.notes ? `\n    Note: ${l.notes}` : "")
       )
@@ -224,7 +224,7 @@ export async function POST(request: NextRequest) {
     // Fail loudly rather than showing the customer a success they won't get a reply to.
     console.error("enquiry: RESEND_API_KEY is not set — enquiry was NOT sent", { email });
     return NextResponse.json(
-      { error: "Our enquiry form isn't available right now — please message us on WhatsApp." },
+      { error: "Our enquiry form isn't available right now. Please message us on WhatsApp." },
       { status: 503 }
     );
   }
@@ -237,7 +237,7 @@ export async function POST(request: NextRequest) {
         from: FROM,
         to: [TO],
         reply_to: email,
-        subject: `Website enquiry — ${name}${company ? ` (${company})` : ""}`,
+        subject: `Website enquiry from ${name}${company ? ` (${company})` : ""}`,
         html,
         text,
       }),
@@ -245,14 +245,14 @@ export async function POST(request: NextRequest) {
     if (!res.ok) {
       console.error("enquiry: provider rejected the send", res.status, await res.text());
       return NextResponse.json(
-        { error: "We couldn't send that just now — please message us on WhatsApp." },
+        { error: "We couldn't send that just now. Please message us on WhatsApp." },
         { status: 502 }
       );
     }
   } catch (err) {
     console.error("enquiry: send failed", err);
     return NextResponse.json(
-      { error: "We couldn't send that just now — please message us on WhatsApp." },
+      { error: "We couldn't send that just now. Please message us on WhatsApp." },
       { status: 502 }
     );
   }
