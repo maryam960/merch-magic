@@ -15,8 +15,8 @@
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
     :root {
-      --bg: #f8f8f6;
-      --bg2: #f0f0ee;
+      --bg: #ffffff;
+      --bg2: #ffffff;
       --text: #1e0f3a;
       --text-muted: rgba(30,15,58,0.45);
       --accent: #5b21b6;
@@ -147,7 +147,7 @@
       border-bottom: 1px solid var(--border);
       display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
       position: sticky; top: 106px; z-index: 50;
-      background: rgba(248,248,246,0.95);
+      background: rgba(255,255,255,0.95);
       backdrop-filter: blur(12px);
     }
     .filter-btn {
@@ -201,8 +201,8 @@
     .featured-section {
       margin-bottom: 72px;
       padding: 40px 24px;
-      background: var(--accent-pale);
-      border: 1px solid rgba(91,33,182,0.15);
+      background: transparent;
+      border: 1px solid transparent;
       border-radius: 28px;
     }
     .featured-section-header {
@@ -244,7 +244,7 @@
 
     /* ── CARD ── */
     .product-card {
-      border: 1px solid var(--border); border-radius: 18px;
+      border: 1px solid transparent; border-radius: 18px;
       overflow: hidden; background: var(--bg);
       transition: transform .3s, box-shadow .3s, border-color .2s;
       cursor: pointer; display: flex; flex-direction: column;
