@@ -132,11 +132,7 @@
       ".mm-cfg-opts{display:flex;flex-wrap:wrap;gap:8px;flex:1;}",
       ".mm-tier.mm-spec{width:auto;padding:0 14px;font-size:.8rem;}",
       ".mm-card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;margin-top:10px;}",
-      ".mm-card-price{font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:1.05rem;color:" + PURPLE_DARK + ";letter-spacing:-.01em;white-space:nowrap;}",
-      ".mm-card-price em{font-family:inherit;font-style:normal;font-weight:600;font-size:.72rem;opacity:.5;margin-right:3px;}",
-      ".mm-card-price small{font-weight:600;font-size:.72rem;opacity:.45;margin-left:1px;}",
       ".mm-card-qty{font-size:.72rem;font-weight:600;color:" + PURPLE + ";background:" + PURPLE_PALE + ";border-radius:100px;padding:3px 9px;white-space:nowrap;}",
-      ".mm-card-poa{font-size:.78rem;font-weight:600;color:rgba(30,15,58,0.45);}",
       ".mm-enq{margin-top:28px;border-top:1px solid rgba(30,15,58,0.10);padding-top:20px;}",
       ".mm-enq-toggle{cursor:pointer;font-weight:700;font-size:.9rem;color:" + PURPLE + ";list-style:none;padding:6px 0;}",
       ".mm-enq-toggle::-webkit-details-marker{display:none;}",
@@ -468,24 +464,19 @@
       var meta = document.createElement("div");
       meta.className = "mm-card-meta";
 
-      if (!pricing) {
-        meta.innerHTML = '<span class="mm-card-poa">Price on request</span>';
-        body.appendChild(meta);
-        return;
-      }
+      if (!pricing) return;   // nothing useful to say on an unpriced card
 
-      // with variants the entry price is the cheapest spec's cheapest bracket
+      // the quantity the published rate starts at; with variants, the cheapest
+      // spec's entry bracket
       var ladders = pricing.variants
         ? pricing.variants.map(function (v) { return v.tiers; })
         : [pricing.tiers];
-      var best = null, atQty = null;
+      var atQty = null, best = null;
       ladders.forEach(function (tiers) {
         if (best === null || tiers[0].unit < best) { best = tiers[0].unit; atQty = tiers[0].qty; }
       });
 
       meta.innerHTML =
-        '<span class="mm-card-price"><em>from</em>' + money(best) +
-        '<small>/' + pricing.noun[0] + "</small></span>" +
         '<span class="mm-card-qty">' + atQty.toLocaleString("en-GB") + "+ " + pricing.noun[1] + "</span>";
       body.appendChild(meta);
     });
