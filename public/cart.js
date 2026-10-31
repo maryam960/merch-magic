@@ -131,8 +131,28 @@
       ".mm-cfg-lbl small{display:block;font-weight:500;opacity:.55;margin-top:2px;}",
       ".mm-cfg-opts{display:flex;flex-wrap:wrap;gap:8px;flex:1;}",
       ".mm-tier.mm-spec{width:auto;padding:0 14px;font-size:.8rem;}",
-      ".mm-card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;margin-top:10px;}",
       ".mm-card-qty{font-size:.72rem;font-weight:600;color:" + PURPLE + ";background:" + PURPLE_PALE + ";border-radius:100px;padding:3px 9px;white-space:nowrap;}",
+      ".mm-card-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;}",
+      ".mm-qa-btn{position:relative;z-index:2;font:700 .78rem inherit;padding:7px 14px;border-radius:100px;cursor:pointer;",
+        "border:1px solid " + PURPLE + ";background:transparent;color:" + PURPLE + ";white-space:nowrap;transition:background .15s,color .15s;}",
+      ".mm-qa-btn:hover{background:" + PURPLE + ";color:#fff;}",
+      ".mm-qa-btn:focus-visible{outline:2px solid " + PURPLE + ";outline-offset:2px;}",
+      ".mm-qa-overlay{position:fixed;inset:0;z-index:9999;background:rgba(30,15,58,.45);backdrop-filter:blur(2px);",
+        "display:flex;align-items:center;justify-content:center;padding:20px;}",
+      ".mm-qa-panel{background:#fff;border-radius:20px;max-width:460px;width:100%;max-height:90vh;overflow:auto;",
+        "box-shadow:0 24px 60px rgba(30,15,58,.3);}",
+      ".mm-qa-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid rgba(30,15,58,.08);}",
+      ".mm-qa-thumb{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:0 0 auto;}",
+      ".mm-qa-title{font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:1rem;flex:1;min-width:0;color:" + PURPLE_DARK + ";}",
+      ".mm-qa-close{background:none;border:none;font-size:1.6rem;line-height:1;cursor:pointer;color:rgba(30,15,58,.4);padding:0 4px;}",
+      ".mm-qa-close:hover{color:" + PURPLE_DARK + ";}",
+      ".mm-qa-body{padding:4px 18px 18px;}",
+      ".mm-qa-body .mm-cfg{margin-top:4px;max-width:none;}",
+      ".mm-qa-add{width:100%;margin-top:16px;padding:13px;border:none;border-radius:100px;background:" + PURPLE + ";",
+        "color:#fff;font-weight:700;font-size:.95rem;cursor:pointer;}",
+      ".mm-qa-note{font-size:.88rem;color:rgba(30,15,58,.6);margin:14px 0 16px;}",
+      ".mm-qa-wa{display:block;text-align:center;padding:13px;border-radius:100px;background:" + GREEN + ";",
+        "color:#fff;font-weight:700;font-size:.95rem;text-decoration:none;}",
       ".mm-enq{margin-top:28px;border-top:1px solid rgba(30,15,58,0.10);padding-top:20px;}",
       ".mm-enq-toggle{cursor:pointer;font-weight:700;font-size:.9rem;color:" + PURPLE + ";list-style:none;padding:6px 0;}",
       ".mm-enq-toggle::-webkit-details-marker{display:none;}",
@@ -440,13 +460,12 @@
     });
   }
 
-  /* ── Catalogue cards: price and bracket ──────────────────────────────────
-   * Monday Merch leads with a price on every card; ours showed none at all.
-   * The old "+ Add 50" button read as an instruction to add fifty of
-   * something nobody had configured yet, so the number is now information:
-   * what it costs, and the quantity that rate starts at. It is deliberately
-   * not called a minimum — the site has none, and under that quantity we
-   * quote by hand rather than refuse the order.
+  /* ── Catalogue cards: quantity pill + quick add ──────────────────────────
+   * The cards used to carry two full-width buttons, which was most of their
+   * visual weight. The card itself is now the link to the product (the name
+   * carries a stretched pseudo-element), leaving one control: quick add,
+   * which opens the same configurator the product page uses so the quantity
+   * is chosen deliberately rather than guessed.
    */
   function injectCardMeta() {
     var cards = document.querySelectorAll(".product-card");
@@ -455,31 +474,131 @@
     Array.prototype.forEach.call(cards, function (card) {
       if (card.querySelector(".mm-card-meta")) return;
       var body = card.querySelector(".product-body");
-      var view = card.querySelector("a.btn-view");
-      if (!body || !view) return;
+      var link = card.querySelector("a.product-name");
+      var img = card.querySelector("img");
+      if (!body || !link) return;
 
-      var slug = (view.getAttribute("href") || "").replace(/^\//, "");
-      var pricing = slug ? pricingFor(slug) : null;
+      var slug = (link.getAttribute("href") || "").replace(/^\//, "");
+      if (!slug) return;
+      var pricing = pricingFor(slug);
+      var item = {
+        id: slug,
+        name: link.textContent.trim(),
+        image: img ? img.getAttribute("src") : ""
+      };
 
       var meta = document.createElement("div");
       meta.className = "mm-card-meta";
 
-      if (!pricing) return;   // nothing useful to say on an unpriced card
+      if (pricing) {
+        var ladders = pricing.variants
+          ? pricing.variants.map(function (v) { return v.tiers; })
+          : [pricing.tiers];
+        var atQty = null, best = null;
+        ladders.forEach(function (tiers) {
+          if (best === null || tiers[0].unit < best) { best = tiers[0].unit; atQty = tiers[0].qty; }
+        });
+        meta.innerHTML =
+          '<span class="mm-card-qty">' + atQty.toLocaleString("en-GB") + "+ " + pricing.noun[1] + "</span>";
+      }
 
-      // the quantity the published rate starts at; with variants, the cheapest
-      // spec's entry bracket
-      var ladders = pricing.variants
-        ? pricing.variants.map(function (v) { return v.tiers; })
-        : [pricing.tiers];
-      var atQty = null, best = null;
-      ladders.forEach(function (tiers) {
-        if (best === null || tiers[0].unit < best) { best = tiers[0].unit; atQty = tiers[0].qty; }
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mm-qa-btn";
+      btn.textContent = pricing ? "+ Add" : "Get a quote";
+      btn.setAttribute("aria-label",
+        (pricing ? "Choose a quantity of " : "Ask for a quote for ") + item.name);
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openQuickAdd(item, pricing);
       });
-
-      meta.innerHTML =
-        '<span class="mm-card-qty">' + atQty.toLocaleString("en-GB") + "+ " + pricing.noun[1] + "</span>";
+      meta.appendChild(btn);
       body.appendChild(meta);
     });
+  }
+
+  /* ── Quick-add dialog ──────────────────────────────────────────────────── */
+  var qaOpen = null;
+
+  function closeQuickAdd() {
+    if (!qaOpen) return;
+    document.removeEventListener("keydown", qaKey);
+    qaOpen.overlay.remove();
+    if (qaOpen.lastFocus) qaOpen.lastFocus.focus();
+    qaOpen = null;
+  }
+
+  function qaKey(e) {
+    if (e.key === "Escape") closeQuickAdd();
+  }
+
+  function openQuickAdd(item, pricing) {
+    closeQuickAdd();
+
+    var overlay = document.createElement("div");
+    overlay.className = "mm-qa-overlay";
+    overlay.addEventListener("click", function (e) {
+      if (e.target === overlay) closeQuickAdd();
+    });
+
+    var panel = document.createElement("div");
+    panel.className = "mm-qa-panel";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
+    panel.setAttribute("aria-label", "Add " + item.name + " to basket");
+    panel.innerHTML =
+      '<div class="mm-qa-head">' +
+        (item.image ? '<img class="mm-qa-thumb" src="' + item.image + '" alt="">' : "") +
+        '<div class="mm-qa-title">' + escapeHtml(item.name) + "</div>" +
+        '<button type="button" class="mm-qa-close" aria-label="Close">&times;</button>' +
+      "</div>" +
+      '<div class="mm-qa-body"></div>';
+
+    var bodyEl = panel.querySelector(".mm-qa-body");
+    var cfg = null;
+
+    if (pricing) {
+      // the product page's own configurator, so quantity, spec, units and the
+      // below-bracket WhatsApp route all behave identically here
+      cfg = buildConfigurator(pricing);
+      bodyEl.appendChild(cfg.el);
+    } else {
+      bodyEl.innerHTML =
+        '<p class="mm-qa-note">We quote this one by hand. Tell us the quantity you need and ' +
+        "we'll come back with a price and a free mockup.</p>" +
+        '<a class="mm-qa-wa" target="_blank" rel="noopener" href="https://wa.me/' + WHATSAPP_NUMBER +
+          "?text=" + encodeURIComponent("Hi, I'd like a quote for " + item.name + ".") +
+        '">Ask on WhatsApp</a>';
+    }
+
+    if (cfg) {
+      var add = document.createElement("button");
+      add.type = "button";
+      add.className = "mm-qa-add";
+      add.textContent = "Add to basket";
+      cfg.onChange(function (q) {
+        add.style.display = q < cfg.lowestBracket ? "none" : "";
+      });
+      add.addEventListener("click", function () {
+        var v = cfg.getVariant ? cfg.getVariant() : null;
+        var line = v
+          ? { id: item.id + "::" + v.name, name: item.name + " — " + v.name, image: item.image }
+          : item;
+        addToCart(line, cfg.getQty());
+        closeQuickAdd();
+        openDrawer();
+      });
+      bodyEl.appendChild(add);
+    }
+
+    panel.querySelector(".mm-qa-close").addEventListener("click", closeQuickAdd);
+    overlay.appendChild(panel);
+    document.body.appendChild(overlay);
+    document.addEventListener("keydown", qaKey);
+    qaOpen = { overlay: overlay, lastFocus: document.activeElement };
+    var first = panel.querySelector(".mm-tier, .mm-qa-wa, .mm-qa-close");
+    if (first) first.focus();
   }
 
   /* ── Quantity + live price configurator (only when pricing data exists) ── */
