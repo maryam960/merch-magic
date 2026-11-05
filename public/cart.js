@@ -499,12 +499,15 @@
       meta.className = "mm-card-meta";
 
       if (pricing) {
+        // "from" is the lowest the unit price ever gets, which is the deepest
+        // bracket — not the entry one, which is the most expensive.
         var ladders = pricing.variants
           ? pricing.variants.map(function (v) { return v.tiers; })
           : [pricing.tiers];
-        var atQty = null, best = null;
+        var best = null;
         ladders.forEach(function (tiers) {
-          if (best === null || tiers[0].unit < best) { best = tiers[0].unit; atQty = tiers[0].qty; }
+          var deepest = tiers[tiers.length - 1].unit;
+          if (best === null || deepest < best) best = deepest;
         });
         // The unit is kept where it isn't a piece, so "from £43.30" on golf
         // balls can't be read as the price of one ball.
