@@ -149,10 +149,39 @@
 </div>
 <div class="top-bar">
   <a href="/" class="top-bar-logo">Merch<span>Magic</span></a>
+  <ul class="top-nav-links">
+    <li><a href="/">Home</a></li>
+    <li>
+      <a href="/products" class="active">Products <span class="top-nav-arrow">&#9662;</span></a>
+      <div class="top-nav-dropdown">
+        <div class="top-nav-dropdown-label">By Industry</div>
+        <a href="/auto">Auto Dealerships</a>
+        <a href="/property">Property Management</a>
+        <a href="/gym">Gyms &amp; Fitness</a>
+      </div>
+    </li>
+    <li><a href="/mockup-maker" style="color:var(--accent);font-weight:700;">Mockup Maker<span class="top-nav-badge">AI</span></a></li>
+    <li><a href="/#etsy" style="color:#F1641E;font-weight:600;">Etsy</a></li>
+    <li><a href="https://instagram.com/merchmagicuk" target="_blank" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-weight:600;">Instagram</a></li>
+  </ul>
   <div style="display:flex;align-items:center;gap:16px;">
     <span class="top-bar-trust">Trusted by <strong>5,000+</strong> UK brands</span>
     <a href="https://wa.me/447892734800?text=Hi%2C%20I%27d%20like%20a%20quote%20for%20Custom%20Frisbees" target="_blank" class="btn-wa">Get a Free Quote</a>
   </div>
+  <button class="top-nav-burger" id="topNavBurger" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="topNavMobile">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+<div class="top-nav-mobile" id="topNavMobile">
+  <a href="/">Home</a>
+  <a href="/products">Products</a>
+  <a href="/auto" style="padding-left:18px;font-size:.9rem;opacity:.8;">Auto Dealerships</a>
+  <a href="/property" style="padding-left:18px;font-size:.9rem;opacity:.8;">Property Management</a>
+  <a href="/gym" style="padding-left:18px;font-size:.9rem;opacity:.8;">Gyms &amp; Fitness</a>
+  <a href="/mockup-maker" style="color:var(--accent);font-weight:700;">Mockup Maker<span class="top-nav-badge">AI</span></a>
+  <a href="/#etsy" style="color:#F1641E;font-weight:600;">Etsy</a>
+  <a href="https://instagram.com/merchmagicuk" target="_blank">Instagram</a>
+  <a href="https://wa.me/447892734800?text=Hi%2C%20I%27d%20like%20a%20quote%20for%20Custom%20Frisbees" target="_blank" class="top-nav-mobile-cta">Get a Free Quote</a>
 </div>
 <section class="hero">
   <div class="hero-left">
@@ -506,6 +535,43 @@
     @media (max-width:900px){
       .hero-thumbs{max-width:258px;margin-left:auto;margin-right:auto;}
     }
+  
+    /* ── TOP MENU ──────────────────────────────────────────────────────────
+       The same links the home and catalogue pages carry, so a visitor who
+       lands straight on a product from search can still reach the rest of
+       the site. Names are prefixed top-nav- to stay clear of the nav styles
+       on index.html and products.html. */
+    .top-bar{gap:24px;}
+    .top-nav-links{display:flex;align-items:center;gap:26px;list-style:none;margin:0;padding:0;}
+    .top-nav-links li{position:relative;}
+    .top-nav-links>li>a{font-size:.875rem;font-weight:500;color:var(--text-muted);text-decoration:none;transition:color .2s;white-space:nowrap;}
+    .top-nav-links>li>a:hover{color:var(--text);}
+    .top-nav-links>li>a.active{color:var(--accent);font-weight:600;}
+    .top-nav-arrow{display:inline-block;font-size:.7rem;transition:transform .2s;}
+    .top-nav-links li:hover .top-nav-arrow{transform:rotate(180deg);}
+    .top-nav-badge{display:inline-block;background:linear-gradient(135deg,var(--accent),#a78bfa);color:#fff;font-size:.6rem;font-weight:700;letter-spacing:.04em;padding:2px 7px;border-radius:100px;margin-left:6px;vertical-align:2px;}
+    .top-nav-dropdown{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:14px;min-width:210px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:8px;box-shadow:0 12px 32px rgba(30,15,58,0.12);}
+    .top-nav-dropdown::before{content:'';position:absolute;top:-14px;left:0;right:0;height:14px;}
+    .top-nav-links li:hover .top-nav-dropdown,.top-nav-links li:focus-within .top-nav-dropdown{display:block;}
+    .top-nav-dropdown a{display:block;padding:9px 12px;border-radius:9px;font-size:.85rem;font-weight:500;color:var(--text);text-decoration:none;white-space:nowrap;}
+    .top-nav-dropdown a:hover{background:var(--accent-pale);color:var(--accent);}
+    .top-nav-dropdown-label{padding:6px 12px 4px;font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);}
+    .top-nav-burger{display:none;flex-direction:column;justify-content:center;gap:5px;width:40px;height:40px;padding:4px;border:none;background:none;cursor:pointer;}
+    .top-nav-burger span{display:block;width:24px;height:2px;background:var(--text);border-radius:2px;transition:transform .3s,opacity .3s;}
+    .top-nav-burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+    .top-nav-burger.open span:nth-child(2){opacity:0;}
+    .top-nav-burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+    .top-nav-mobile{display:none;position:fixed;top:98px;left:0;right:0;z-index:199;background:rgba(248,248,246,0.97);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:18px 24px 26px;flex-direction:column;gap:2px;}
+    .top-nav-mobile.open{display:flex;}
+    .top-nav-mobile a{font-size:1rem;font-weight:500;color:var(--text);text-decoration:none;padding:12px 0;border-bottom:1px solid var(--border);}
+    .top-nav-mobile a:last-child{border-bottom:none;}
+    .top-nav-mobile a.top-nav-mobile-cta{margin-top:16px;display:inline-flex;align-items:center;justify-content:center;font-weight:600;color:#fff;padding:13px 24px;background:var(--accent);border-radius:100px;border-bottom:none !important;}
+    @media(max-width:1180px){.top-bar-trust{display:none;}}
+    @media(max-width:980px){
+      .top-nav-links{display:none;}
+      .top-nav-burger{display:flex;}
+    }
+    @media(max-width:560px){.top-bar .btn-wa{display:none;}}
   </style>
 <script>
 (function () {
@@ -600,5 +666,32 @@
 }
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
+<script>
+(function () {
+  var burger = document.getElementById("topNavBurger");
+  var menu = document.getElementById("topNavMobile");
+  if (!burger || !menu) return;
+  burger.addEventListener("click", function () {
+    var open = menu.classList.toggle("open");
+    burger.classList.toggle("open", open);
+    burger.setAttribute("aria-expanded", String(open));
+    // The bar's height changes with the viewport, so measure it rather than
+    // guessing a number that would leave a gap or cover the logo.
+    if (open) {
+      var bar = document.querySelector(".top-bar");
+      if (bar) menu.style.top = bar.getBoundingClientRect().bottom + "px";
+    }
+  });
+  // A menu left open while the window grows back to desktop would hang over
+  // the page, so close it once the inline links take over again.
+  window.addEventListener("resize", function () {
+    if (window.innerWidth > 980 && menu.classList.contains("open")) {
+      menu.classList.remove("open");
+      burger.classList.remove("open");
+      burger.setAttribute("aria-expanded", "false");
+    }
+  });
+})();
+</script>
 </body>
 </html>
