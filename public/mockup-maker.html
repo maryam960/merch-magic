@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Create Your Own Mockup | Merch Magic</title>
-  <meta name="description" content="Upload your logo, pick a product, and see an instant mockup of your branded merch — then send it to us on WhatsApp or email.">
+  <meta name="description" content="Upload your logo, pick a product, and see an instant mockup of your branded merch, then send it to us on WhatsApp or email.">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="canonical" href="https://www.merchmagic.uk/mockup-maker">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -274,7 +274,7 @@
         <div class="upload-zone" id="uploadZone">
           <input type="file" id="logoInput" accept="image/png,image/jpeg,image/webp,image/svg+xml">
           <div class="upload-icon">🖼️</div>
-          <div class="upload-text"><strong>Click to upload</strong> or drag & drop<br>PNG, JPG or SVG — transparent PNG works best</div>
+          <div class="upload-text"><strong>Click to upload</strong> or drag & drop<br>PNG, JPG or SVG. Transparent PNG works best</div>
           <div class="upload-filename" id="uploadFilename"></div>
         </div>
         <div class="brand-fetch">
@@ -330,7 +330,7 @@
       </div>
 
       <div class="note-box">
-        <strong>One quick step:</strong> WhatsApp and email can't auto-attach your image for security reasons. Click <strong>Download Mockup</strong> first, then use the buttons below to open WhatsApp or your email app with a message ready — just attach the image you downloaded before sending.
+        <strong>One quick step:</strong> WhatsApp and email can't auto-attach your image for security reasons. Click <strong>Download Mockup</strong> first, then use the buttons below to open WhatsApp or your email app with a message ready. Just attach the image you downloaded before sending.
       </div>
     </div>
   </div>
@@ -511,9 +511,9 @@
       btnWhatsapp.style.opacity = "1";
       btnEmail.style.pointerEvents = "auto";
       btnEmail.style.opacity = "1";
-      var text = "Hi! I've created an AI-generated mockup for " + currentProductName + " with our logo — I've attached the image. Could you send us a quote?";
+      var text = "Hi! I've created an AI-generated mockup for " + currentProductName + " with our logo. I've attached the image. Could you send us a quote?";
       btnWhatsapp.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
-      btnEmail.href = "mailto:" + EMAIL_ADDRESS + "?subject=" + encodeURIComponent("Mockup enquiry — " + currentProductName) + "&body=" + encodeURIComponent(text + "\n\n(Please remember to attach your downloaded mockup image before sending.)");
+      btnEmail.href = "mailto:" + EMAIL_ADDRESS + "?subject=" + encodeURIComponent("Mockup enquiry, " + currentProductName) + "&body=" + encodeURIComponent(text + "\n\n(Please remember to attach your downloaded mockup image before sending.)");
     } else {
       btnWhatsapp.style.pointerEvents = "none";
       btnWhatsapp.style.opacity = ".4";
@@ -676,7 +676,7 @@
           status.innerHTML = "";
           status.appendChild(img);
           var txt = document.createElement("span");
-          txt.textContent = "Found it — swap to upload if this isn't right.";
+          txt.textContent = "Found it. Swap to upload if this isn't right.";
           status.appendChild(txt);
           updateActionState();
         })
@@ -821,7 +821,7 @@
   "url": "https://www.merchmagic.uk/mockup-maker",
   "applicationCategory": "DesignApplication",
   "operatingSystem": "Any",
-  "description": "Upload your logo, pick a product, and see an instant mockup of your branded merch — then send it to us on WhatsApp or email.",
+  "description": "Upload your logo, pick a product, and see an instant mockup of your branded merch, then send it to us on WhatsApp or email.",
   "browserRequirements": "Requires JavaScript",
   "offers": {
     "@type": "Offer",

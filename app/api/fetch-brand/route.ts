@@ -195,7 +195,7 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json(
-      { error: "We couldn't find a logo on that site — try uploading the file instead." },
+      { error: "We couldn't find a logo on that site. Try uploading the file instead." },
       { status: 404 }
     );
   } catch (err: unknown) {

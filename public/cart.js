@@ -71,16 +71,81 @@
     return getCart().reduce(function (sum, i) { return sum + i.qty; }, 0);
   }
 
+  /* ── Thumbnails ────────────────────────────────────────────────────────
+   * Carts store the photo the page was built with, which is the full-size
+   * PNG. Serving that at 56px costs megabytes, so render the webp twin and
+   * leave the original as the <picture> fallback.
+   */
+  function thumbHTML(src, alt, cls) {
+    if (!src) return "";
+    var webp = src.replace(/\.(png|jpe?g)$/i, ".webp");
+    var img = '<img' + (cls ? ' class="' + cls + '"' : "") +
+      ' src="' + src + '" alt="' + alt + '" loading="lazy">';
+    return webp === src ? img : "<picture><source srcset=\"" + webp +
+      "\" type=\"image/webp\">" + img + "</picture>";
+  }
+
+  /* ── Line pricing ──────────────────────────────────────────────────────
+   * A cart line carries only an id and a quantity, so the price is worked
+   * out here from the same table the product page used. Ids for a spec'd
+   * product look like "padel-rackets::18K carbon fibre".
+   */
+  function splitId(id) {
+    var i = id.indexOf("::");
+    return i < 0
+      ? { slug: id, variant: null }
+      : { slug: id.slice(0, i), variant: id.slice(i + 2) };
+  }
+
+  /** null when we have no price for this line, or the run is below the
+   *  lowest bracket, which we quote by hand. */
+  function linePrice(id, qty) {
+    var parts = splitId(id);
+    var pricing = pricingFor(parts.slug);
+    if (!pricing) return null;
+    var tiers = pricing.tiers;
+    if (pricing.variants && parts.variant) {
+      var v = pricing.variants.filter(function (x) { return x.name === parts.variant; })[0];
+      if (v) tiers = v.tiers;
+    }
+    if (qty < tiers[0].qty) return null;
+    var unit = unitAt(tiers, qty);
+    return { unit: unit, total: unit * qty, pricing: pricing };
+  }
+
+  /** Subtotal across the cart, flagging any line we still have to quote. */
+  function cartTotals() {
+    var total = 0;
+    var toQuote = 0;
+    getCart().forEach(function (item) {
+      var lp = linePrice(item.id, item.qty);
+      if (lp) total += lp.total;
+      else toQuote++;
+    });
+    return { total: total, toQuote: toQuote };
+  }
+
   function checkoutText() {
     var cart = getCart();
     if (!cart.length) return "";
     var lines = ["Hi! I'd like to order the following:", ""];
     cart.forEach(function (item, idx) {
-      lines.push((idx + 1) + ". " + item.name + " x " + item.qty);
+      var lp = linePrice(item.id, item.qty);
+      var count = countOf(lp && lp.pricing, item.qty);
+      lines.push(
+        (idx + 1) + ". " + item.name + ", " + count +
+        (lp ? " at " + money(lp.unit) + " each = " + money(lp.total) : " (price to confirm)")
+      );
       if (item.notes && item.notes.trim()) {
         lines.push("   Note: " + item.notes.trim());
       }
     });
+    var sums = cartTotals();
+    lines.push("");
+    lines.push(
+      "Indicative total: " + money(sums.total) + " ex VAT" +
+      (sums.toQuote ? ", plus " + sums.toQuote + " item(s) to quote" : "")
+    );
     lines.push("");
     lines.push("Please can you send me a quote + mockup for this order? I'll attach any artwork or reference files here in the chat.");
     return lines.join("\n");
@@ -112,12 +177,21 @@
       ".mm-cart-empty{text-align:center;color:rgba(30,15,58,0.45);font-size:.9rem;padding:60px 20px;}",
       ".mm-cart-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid rgba(30,15,58,0.08);}",
       ".mm-cart-item img{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#ede9fe;flex-shrink:0;}",
+      // the <picture> wrapper must not become a flex child of its own
+      ".mm-cart-item picture,.mm-qa-head picture{display:contents;}",
       ".mm-cart-item-body{flex:1;min-width:0;}",
       ".mm-cart-item-name{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.88rem;margin-bottom:6px;}",
-      ".mm-cart-qty-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}",
+      ".mm-cart-item-unit{font-size:.78rem;color:rgba(30,15,58,0.5);margin-bottom:8px;}",
+      ".mm-cart-qty-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}",
+      ".mm-cart-line-total{margin-left:auto;font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:.9rem;}",
       ".mm-qty-btn{width:24px;height:24px;border-radius:6px;border:1px solid rgba(30,15,58,0.15);background:#fff;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;color:" + PURPLE_DARK + ";}",
       ".mm-qty-val{font-size:.85rem;font-weight:700;min-width:20px;text-align:center;}",
-      ".mm-cart-remove{margin-left:auto;background:none;border:none;color:rgba(30,15,58,0.4);cursor:pointer;font-size:.78rem;text-decoration:underline;}",
+      ".mm-cart-remove{background:none;border:none;color:rgba(30,15,58,0.4);cursor:pointer;font-size:.78rem;text-decoration:underline;}",
+      ".mm-cart-total{border-top:1px solid rgba(30,15,58,0.12);padding-top:14px;margin-bottom:14px;}",
+      ".mm-cart-total-row{display:flex;align-items:baseline;justify-content:space-between;font-size:.9rem;margin-bottom:4px;}",
+      ".mm-cart-total-row strong{font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:800;}",
+      ".mm-cart-total-quote{font-size:.8rem;color:rgba(30,15,58,0.5);}",
+      ".mm-cart-total-note{font-size:.72rem;color:rgba(30,15,58,0.5);line-height:1.5;margin:8px 0 0;}",
       ".mm-cart-notes{width:100%;font-size:.78rem;font-family:'Inter',sans-serif;border:1px solid rgba(30,15,58,0.12);border-radius:8px;padding:6px 8px;resize:vertical;min-height:32px;box-sizing:border-box;}",
       ".mm-cart-foot{padding:16px 20px 20px;border-top:1px solid rgba(30,15,58,0.1);background:#fff;}",
       ".mm-cart-foot-note{font-size:.72rem;color:rgba(30,15,58,0.5);margin-bottom:12px;line-height:1.5;}",
@@ -251,6 +325,7 @@
       '<div class="mm-cart-head"><h3>Your Cart</h3><button class="mm-cart-close" aria-label="Close cart">×</button></div>' +
       '<div class="mm-cart-items"></div>' +
       '<div class="mm-cart-foot">' +
+      '<div class="mm-cart-foot-totals"></div>' +
       '<p class="mm-cart-foot-note">Have artwork or reference files? Attach them directly in the WhatsApp chat once your order opens there.</p>' +
       '<a class="mm-btn-checkout" href="#">💬 Checkout on WhatsApp</a>' +
       '<button class="mm-btn-viewcart">View Full Cart Page →</button>' +
@@ -279,19 +354,44 @@
     else openDrawer();
   }
 
+  /** The subtotal block. Guide pricing, so it says so rather than posing
+   *  as a checkout total the customer could hold us to. */
+  function totalsHTML() {
+    var sums = cartTotals();
+    return (
+      '<div class="mm-cart-total">' +
+      '<div class="mm-cart-total-row"><span>Subtotal</span><strong>' + money(sums.total) + "</strong></div>" +
+      (sums.toQuote
+        ? '<div class="mm-cart-total-row mm-cart-total-quote"><span>Still to quote</span><span>' +
+          sums.toQuote + (sums.toQuote === 1 ? " item" : " items") + "</span></div>"
+        : "") +
+      '<p class="mm-cart-total-note">Guide price, excluding VAT and delivery. ' +
+      "Your final quote depends on the print method, how many colours, and where " +
+      "the design goes. We'll confirm it with your mockup.</p>" +
+      "</div>"
+    );
+  }
+
   function itemRowHTML(item) {
     var safeName = escapeHtml(item.name);
+    var lp = linePrice(item.id, item.qty);
+    var noun = lp && lp.pricing ? lp.pricing.noun : null;
+    var unitLine = lp
+      ? money(lp.unit) + " per " + (noun ? noun[0] : "pc") + " · " + countOf(lp.pricing, item.qty)
+      : "We'll quote this one for you";
     return (
       '<div class="mm-cart-item" data-id="' + item.id + '">' +
-      '<img src="' + item.image + '" alt="' + safeName + '">' +
+      thumbHTML(item.image, safeName) +
       '<div class="mm-cart-item-body">' +
       '<div class="mm-cart-item-name">' + safeName + "</div>" +
+      '<div class="mm-cart-item-unit">' + unitLine + "</div>" +
       '<div class="mm-cart-qty-row">' +
       '<div class="mm-atc-qty">' +
       '<button type="button" data-action="dec">−</button>' +
       '<input type="number" class="mm-qty-input" min="1" value="' + item.qty + '">' +
       '<button type="button" data-action="inc">+</button>' +
       "</div>" +
+      '<span class="mm-cart-line-total">' + (lp ? money(lp.total) : "") + "</span>" +
       '<button type="button" class="mm-cart-remove">Remove</button>' +
       "</div>" +
       '<textarea class="mm-cart-notes" placeholder="Optional instructions (e.g. colour, logo placement)">' + escapeHtml(item.notes || "") + "</textarea>" +
@@ -336,6 +436,7 @@
     var checkoutBtn = drawerEl.querySelector(".mm-btn-checkout");
     if (!cart.length) {
       drawerItemsEl.innerHTML = '<div class="mm-cart-empty">Your cart is empty.<br>Add a product to get started.</div>';
+      drawerEl.querySelector(".mm-cart-foot-totals").innerHTML = "";
       checkoutBtn.style.pointerEvents = "none";
       checkoutBtn.style.opacity = ".5";
       return;
@@ -346,6 +447,7 @@
     checkoutBtn.setAttribute("target", "_blank");
 
     var activeId = document.activeElement && document.activeElement.closest ? (document.activeElement.closest(".mm-cart-item") || {}).dataset : null;
+    drawerEl.querySelector(".mm-cart-foot-totals").innerHTML = totalsHTML();
     drawerItemsEl.innerHTML = cart.map(itemRowHTML).join("");
     cart.forEach(function (item) {
       wireItemRow(drawerItemsEl.querySelector('.mm-cart-item[data-id="' + cssEscape(item.id) + '"]'), item.id);
@@ -365,7 +467,8 @@
     var itemsHtml = cart.map(itemRowHTML).join("");
     root.innerHTML =
       '<div class="mm-cart-items" style="max-width:640px;margin:0 auto;padding:0;">' + itemsHtml + "</div>" +
-      '<div style="max-width:640px;margin:32px auto 0;">' +
+      '<div style="max-width:640px;margin:24px auto 0;">' + totalsHTML() + "</div>" +
+      '<div style="max-width:640px;margin:24px auto 0;">' +
       '<p class="mm-cart-foot-note" style="text-align:center;">Have artwork or reference files? Attach them directly in the WhatsApp chat once your order opens there.</p>' +
       '<a class="mm-btn-checkout" id="cart-page-checkout" href="' + checkoutUrl() + '" target="_blank">💬 Checkout on WhatsApp</a>' +
       enquiryFormHTML() +
@@ -569,7 +672,7 @@
     panel.setAttribute("aria-label", "Add " + item.name + " to basket");
     panel.innerHTML =
       '<div class="mm-qa-head">' +
-        (item.image ? '<img class="mm-qa-thumb" src="' + item.image + '" alt="">' : "") +
+        thumbHTML(item.image, "", "mm-qa-thumb") +
         '<div class="mm-qa-title">' + escapeHtml(item.name) + "</div>" +
         '<button type="button" class="mm-qa-close" aria-label="Close">&times;</button>' +
       "</div>" +
