@@ -246,10 +246,13 @@ window.MM_PRICING = {
   "mugs": { minQty: 1, tiers: [{ qty: 15, unit: 6.10 }, { qty: 25, unit: 5.50 }, { qty: 50, unit: 4.80 }, { qty: 100, unit: 4.20 }, { qty: 250, unit: 3.50 }, { qty: 500, unit: 3.00 }, { qty: 1000, unit: 2.60 }, { qty: 2500, unit: 2.20 }] },
   // matched to Monday Merch "Basic Notebook" (€5.86 = £5.07)
   "notebooks": { minQty: 1, tiers: [{ qty: 15, unit: 4.60 }, { qty: 25, unit: 4.40 }, { qty: 50, unit: 4.10 }, { qty: 100, unit: 3.90 }, { qty: 250, unit: 3.60 }, { qty: 500, unit: 3.30 }, { qty: 1000, unit: 3.10 }, { qty: 2500, unit: 2.90 }] },
-  // Entry held at the Monday Merch figure. Volume brackets RE-CUT 17 Nov 2026
-  // against Merchery "Mini pen" (€0.77 floor = £0.64), who were 34% under us.
-  // ⚠ UNVERIFIED AGAINST COST at 500 and below.
-  "pens": { minQty: 1, tiers: [{ qty: 15, unit: 1.39 }, { qty: 25, unit: 1.27 }, { qty: 50, unit: 1.13 }, { qty: 100, unit: 1.00 }, { qty: 250, unit: 0.86 }, { qty: 500, unit: 0.76 }, { qty: 1000, unit: 0.68 }, { qty: 2500, unit: 0.58 }] },
+  // Matched 19 Dec 2026 to Monday Merch "Classic Pen" (classic-pen-103), bracket
+  // by bracket from their published ladder: EUR 10.29 / 6.97 / 4.51 / 3.16 /
+  // 2.62 / 2.32 at 15 / 25 / 50 / 100 / 200 / 250, x 0.8514 (EUR->GBP that day)
+  // x 0.90 (10% undercut), to the penny. Minimum is their 15. They publish
+  // nothing past 250, so 250+ is billed at the 250 price; quote bigger runs.
+  // ⚠ UNVERIFIED AGAINST COST.
+  "pens": { minQty: 15, tiers: [{ qty: 15, unit: 7.88 }, { qty: 25, unit: 5.34 }, { qty: 50, unit: 3.46 }, { qty: 100, unit: 2.42 }, { qty: 200, unit: 2.01 }, { qty: 250, unit: 1.78 }] },
   // matched to Monday Merch "Basic Toiletry Bag" (€8.65 = £7.48)
   "pouches": { minQty: 1, tiers: [{ qty: 15, unit: 6.70 }, { qty: 25, unit: 6.40 }, { qty: 50, unit: 6.00 }, { qty: 100, unit: 5.70 }, { qty: 250, unit: 5.20 }, { qty: 500, unit: 4.80 }, { qty: 1000, unit: 4.50 }, { qty: 2500, unit: 4.20 }] },
   // matched to Monday Merch "4000 mAh Powerbank" (€32.03 = £27.70)
